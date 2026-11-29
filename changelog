@@ -1,5 +1,15 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* FIX: a TypeError raised inside a method is reported as Server error
+	(-32000) instead of Invalid params (-32602) for bound methods
+	(add_object, add_class), callable objects, functools.partial,
+	functions with *args/**kwargs, and methods with a context argument
+	called with positional params (#47). Params are checked by binding
+	them to the method's signature. Builtins keep reporting any
+	TypeError as Invalid params.
+
+2026-11-29  Kirill Pavlov <k@p99.io>
+
 	* FIX: JSON-RPC 1.0 responses always include both "result" and
 	"error", with the unused one set to null, as the 1.0 specification
 	requires (#113). Clients that detected errors by the presence of the

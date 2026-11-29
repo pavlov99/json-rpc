@@ -63,11 +63,23 @@ def is_invalid_params_py2(func, *args, **kwargs):
 
     .. versionadded: 1.9.0
 
+    .. versionchanged: 1.15.1
+      Support bound methods and functions with ``*args`` / ``**kwargs``.
+
     """
-    funcargs, varargs, varkwargs, defaults = inspect.getargspec(func)
+    if inspect.ismethod(func) and func.__self__ is not None:
+        # Bound method: getargspec includes the bound first argument (self).
+        args = (func.__self__,) + args
+        func = func.__func__
+
+    try:
+        funcargs, varargs, varkwargs, defaults = inspect.getargspec(func)
+    except TypeError:
+        # Not a Python function (e.g. a callable object): cannot inspect.
+        return True
 
     unexpected = set(kwargs.keys()) - set(funcargs)
-    if len(unexpected) > 0:
+    if unexpected and varkwargs is None:
         return True
 
     params = [funcarg for funcarg in funcargs if funcarg not in kwargs]
@@ -79,57 +91,52 @@ def is_invalid_params_py2(func, *args, **kwargs):
         if funcarg not in kwargs
     ]
 
-    return not (len(params_required) <= len(args) <= len(params))
+    too_many = varargs is None and len(args) > len(params)
+    return len(args) < len(params_required) or too_many
 
 
 def is_invalid_params_py3(func, *args, **kwargs):
-    """
-    Use inspect.signature instead of inspect.getargspec or
-    inspect.getfullargspec (based on inspect.signature itself) as it provides
-    more information about function parameters.
+    """ Check, whether function 'func' accepts parameters 'args', 'kwargs'.
+
+    Binds the parameters to the signature of 'func' the same way a call does,
+    so bound methods, callable objects, ``functools.partial`` and functions
+    with ``*args`` / ``**kwargs`` are handled correctly.
 
     .. versionadded: 1.11.2
 
-    """
-    signature = inspect.signature(func)
-    parameters = signature.parameters
+    .. versionchanged: 1.15.1
+      Use ``inspect.Signature.bind`` instead of counting parameters.
 
-    unexpected = set(kwargs.keys()) - set(parameters.keys())
-    if len(unexpected) > 0:
+    """
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        # No signature available (some builtins): cannot inspect.
         return True
 
-    params = [
-        parameter for name, parameter in parameters.items()
-        if name not in kwargs
-    ]
-    params_required = [
-        param for param in params
-        if param.default is param.empty
-    ]
+    try:
+        signature.bind(*args, **kwargs)
+    except TypeError:
+        return True
 
-    return not (len(params_required) <= len(args) <= len(params))
+    return False
 
 
 def is_invalid_params(func, *args, **kwargs):
+    """ Check, whether TypeError from func(*args, **kwargs) is caused by params.
+
+    Called after func(*args, **kwargs) raised TypeError. Returns True if the
+    parameters do not match the signature of func (the client sent invalid
+    params), False if they do (the TypeError was raised inside func).
+
+    Builtins (implemented in C) are treated as invalid params: their
+    TypeErrors are about the arguments they received.
+
     """
-    Method:
-        Validate pre-defined criteria, if any is True - function is invalid
-        0. func should be callable
-        1. kwargs should not have unexpected keywords
-        2. remove kwargs.keys from func.parameters
-        3. number of args should be <= remaining func.parameters
-        4. number of args should be >= remaining func.parameters less default
-    """
-    # For builtin functions inspect.getargspec(funct) return error. If builtin
-    # function generates TypeError, it is because of wrong parameters.
-    if not inspect.isfunction(func):
+    if inspect.isbuiltin(func):
         return True
 
     if sys.version_info >= (3, 3):
         return is_invalid_params_py3(func, *args, **kwargs)
     else:
-        # NOTE: use Python2 method for Python 3.2 as well. Starting from Python
-        # 3.3 it is recommended to use inspect.signature instead.
-        # In Python 3.0 - 3.2 inspect.getfullargspec is preferred but these
-        # versions are almost not supported. Users should consider upgrading.
         return is_invalid_params_py2(func, *args, **kwargs)

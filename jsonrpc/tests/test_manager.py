@@ -1,3 +1,4 @@
+import functools
 import json
 import sys
 
@@ -232,3 +233,92 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         response = JSONRPCResponseManager.handle(request.json, self.dispatcher,
                                                  context={})
         self.assertEqual(response.data["result"], 42)
+
+
+class TestTypeErrorClassification(unittest.TestCase):
+
+    """ TypeError inside a method is a server error, not Invalid params (#47).
+
+    A call whose params do not fit the method's signature is Invalid params
+    (-32602). A TypeError raised inside the method is a server error (-32000),
+    whatever kind of callable the method is.
+
+    """
+
+    def setUp(self):
+        def bug(*args, **kwargs):
+            return len(5)  # TypeError raised inside the method
+
+        def pass_through(f):
+            @functools.wraps(f)
+            def wrapper(*args, **kwargs):
+                return f(*args, **kwargs)
+            return wrapper
+
+        class Service(object):
+            def bug(self, a):
+                return len(a)
+
+            def add(self, a, b):
+                return a + b
+
+        class Callable(object):
+            def __call__(self, a):
+                return len(a)
+
+        self.dispatcher = Dispatcher()
+        self.dispatcher.add_object(Service())
+        self.dispatcher["star_args"] = bug
+        self.dispatcher["callable"] = Callable()
+        self.dispatcher["partial"] = functools.partial(
+            lambda prefix, a: len(a), "prefix")
+        self.dispatcher["decorated"] = pass_through(lambda a, b: len(a))
+
+        @self.dispatcher.add_method(context_arg="ctx")
+        def with_context(a, ctx):
+            return len(a)
+
+    def call(self, method, params, context=None):
+        request = JSONRPC20Request(method, params, _id=1)
+        response = JSONRPCResponseManager.handle(
+            request.json, self.dispatcher, context)
+        return response.error["code"]
+
+    def test_type_error_inside_bound_method(self):
+        self.assertEqual(self.call("service.bug", [1]), -32000)
+        self.assertEqual(self.call("service.bug", {"a": 1}), -32000)
+
+    def test_invalid_params_bound_method(self):
+        self.assertEqual(self.call("service.add", [1]), -32602)
+        self.assertEqual(self.call("service.add", [1, 2, 3]), -32602)
+        self.assertEqual(self.call("service.add", {"a": 1, "c": 2}), -32602)
+
+    def test_type_error_inside_star_args_function(self):
+        self.assertEqual(self.call("star_args", []), -32000)
+        self.assertEqual(self.call("star_args", [1, 2]), -32000)
+        self.assertEqual(self.call("star_args", {"x": 1}), -32000)
+
+    def test_callable_object(self):
+        self.assertEqual(self.call("callable", [1]), -32000)
+        self.assertEqual(self.call("callable", [1, 2]), -32602)
+
+    def test_partial(self):
+        self.assertEqual(self.call("partial", [1]), -32000)
+        self.assertEqual(self.call("partial", [1, 2]), -32602)
+
+    def test_decorated_function_uses_wrapped_signature(self):
+        self.assertEqual(self.call("decorated", [1, 2]), -32000)
+        self.assertEqual(self.call("decorated", [1]), -32602)
+
+    def test_context_arg_with_positional_params(self):
+        self.assertEqual(self.call("with_context", [1], context={}), -32000)
+        self.assertEqual(
+            self.call("with_context", [1, 2], context={}), -32602)
+
+    def test_server_error_data_is_inner_type_error(self):
+        request = JSONRPC20Request("service.bug", [1], _id=1)
+        response = JSONRPCResponseManager.handle(
+            request.json, self.dispatcher)
+        self.assertEqual(response.error["message"], "Server error")
+        self.assertEqual(response.error["data"]["type"], "TypeError")
+        self.assertIn("len()", response.error["data"]["message"])

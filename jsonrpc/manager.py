@@ -129,8 +129,10 @@ class JSONRPCResponseManager(object):
 
                     logger.exception("API Exception: {0}".format(data))
 
+                    # Check the params the method was called with, including
+                    # the context argument.
                     if isinstance(e, TypeError) and is_invalid_params(
-                            method, *request.args, **request.kwargs):
+                            method, *request.args, **kwargs):
                         output = make_response(
                             error=JSONRPCInvalidParams(data=data)._data)
                     else:
