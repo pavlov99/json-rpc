@@ -67,6 +67,20 @@ class TestDjangoBackend(TestCase):
         data = json.loads(response.content.decode('utf8'))
         self.assertEqual(data['result'], json_data['params'][0])
 
+    def test_unserializable_result_is_json_rpc_error(self):
+        # #139 / #46: used to raise TypeError, i.e. HTTP 500.
+        @api.dispatcher.add_method
+        def unserializable(request):
+            return object()
+
+        response = self.client.post('', json.dumps({
+            "id": "0", "jsonrpc": "2.0", "method": "unserializable",
+        }), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode('utf8'))
+        self.assertEqual(data["error"]["code"], -32603)
+        self.assertEqual(data["id"], "0")
+
     def test_method_not_allowed(self):
         response = self.client.get(
             '',
