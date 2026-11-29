@@ -115,6 +115,33 @@ class TestDjangoBackend(TestCase):
         data = json.loads(response.content.decode('utf8'))
         self.assertEqual(data['error']['code'], -32600)
 
+    def test_notification_has_empty_body(self):
+        # Used to send the body "None" (not JSON).
+        for body in ('{"jsonrpc": "2.0", "method": "dummy"}',
+                     '{"method": "dummy", "params": [], "id": null}'):
+            @api.dispatcher.add_method
+            def dummy(request):
+                return ""
+
+            response = self.client.post(
+                '', body, content_type='application/json')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.content, b'')
+
+    def test_rpc10_empty_params(self):
+        # Used to fail with HTTP 500: [] was replaced by {} before injecting
+        # the request, and 1.0 params can't be an object.
+        @api.dispatcher.add_method
+        def no_args(request):
+            return "ok"
+
+        response = self.client.post(
+            '', '{"method": "no_args", "params": [], "id": 1}',
+            content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode('utf8'))
+        self.assertEqual(data, {"result": "ok", "error": None, "id": 1})
+
     def test_method_not_allowed(self):
         response = self.client.get(
             '',

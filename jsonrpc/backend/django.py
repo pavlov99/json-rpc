@@ -48,7 +48,10 @@ class JSONRPCAPI(object):
         """ JSON-RPC 2.0 handler."""
 
         def inject_request(jsonrpc_request):
-            jsonrpc_request.params = jsonrpc_request.params or {}
+            if jsonrpc_request.params is None:
+                # Not "params or {}": an empty list must stay a list, since
+                # JSON-RPC 1.0 params can't be an object.
+                jsonrpc_request.params = {}
             if isinstance(jsonrpc_request.params, dict):
                 jsonrpc_request.params.update(request=request)
             if isinstance(jsonrpc_request.params, list):
@@ -70,6 +73,8 @@ class JSONRPCAPI(object):
         if response:
             response.serialize = response_serialize
             response = response.json
+        else:
+            response = ""  # notifications only: no body (was "None")
 
         return HttpResponse(response, content_type="application/json")
 
