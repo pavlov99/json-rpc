@@ -1,3 +1,4 @@
+import json
 import sys
 
 from ..dispatcher import Dispatcher
@@ -70,6 +71,21 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         response = JSONRPCResponseManager.handle(request.json, self.dispatcher)
         self.assertTrue(isinstance(response, JSONRPC10Response))
 
+    def test_rpc10_response_has_result_and_error(self):
+        # JSON-RPC 1.0 responses carry both members, the unused one null (#113)
+        req = '{"method": "add", "params": [[1, 2]], "id": 1}'
+        response = JSONRPCResponseManager.handle(req, self.dispatcher)
+        self.assertEqual(json.loads(response.json), {
+            "result": 3, "error": None, "id": 1})
+
+        req = '{"method": "does_not_exist", "params": [], "id": 2}'
+        data = json.loads(
+            JSONRPCResponseManager.handle(req, self.dispatcher).json)
+        self.assertEqual(sorted(data), ["error", "id", "result"])
+        self.assertIsNone(data["result"])
+        self.assertEqual(data["error"]["code"], -32601)
+        self.assertEqual(data["id"], 2)
+
     def test_parse_error(self):
         req = '{"jsonrpc": "2.0", "method": "foobar, "params": "bar", "baz]'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
@@ -83,6 +99,36 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         self.assertTrue(isinstance(response, JSONRPC20Response))
         self.assertEqual(response.error["message"], "Invalid Request")
         self.assertEqual(response.error["code"], -32600)
+
+    def test_float_id_is_echoed(self):
+        req = '{"jsonrpc": "2.0", "method": "add", "params": [[1, 2]], ' \
+              '"id": 1.5}'
+        response = JSONRPCResponseManager.handle(req, self.dispatcher)
+        self.assertTrue(isinstance(response, JSONRPC20Response))
+        self.assertEqual(response.result, 3)
+        self.assertEqual(response._id, 1.5)
+
+    def test_bool_id_is_invalid_request(self):
+        req = '{"jsonrpc": "2.0", "method": "add", "params": [[1, 2]], ' \
+              '"id": true}'
+        response = JSONRPCResponseManager.handle(req, self.dispatcher)
+        self.assertTrue(isinstance(response, JSONRPC20Response))
+        self.assertEqual(response.error["code"], -32600)
+        self.assertEqual(response._id, None)
+
+    def test_non_finite_id_is_invalid_request(self):
+        # The response must stay valid JSON: {"id": NaN} is not.
+        for literal in ("NaN", "Infinity", "-Infinity"):
+            req = '{"jsonrpc": "2.0", "method": "add", "params": [[1, 2]], ' \
+                  '"id": %s}' % literal
+            response = JSONRPCResponseManager.handle(req, self.dispatcher)
+            self.assertEqual(response.error["code"], -32600)
+            self.assertEqual(response._id, None)
+            json.loads(response.json, parse_constant=self._reject_constant)
+
+    @staticmethod
+    def _reject_constant(name):
+        raise ValueError("invalid JSON constant %s" % name)
 
     def test_method_not_found(self):
         request = JSONRPC20Request("does_not_exist", [[]], _id=0)

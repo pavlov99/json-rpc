@@ -1,6 +1,21 @@
+2026-11-29  Kirill Pavlov <k@p99.io>
+
+	* FIX: JSON-RPC 1.0 responses always include both "result" and
+	"error", with the unused one set to null, as the 1.0 specification
+	requires (#113). Clients that detected errors by the presence of the
+	"error" key must check for a non-null value instead.
+
 2026-11-11  angary-iwancanse <296895251+angary-iwancanse@users.noreply.github.com>
 
 	* FIX: clear stale response result when setting an error
+
+2026-11-10  Titouhi Omar <53566932+omartitouhi@users.noreply.github.com>
+
+	* FIX: JSON-RPC 2.0 request and response ids accept fractional numbers
+	(e.g. 1.5) and reject true/false, as the specification requires. A
+	request with a boolean id now gets an Invalid Request error instead
+	of being executed. Non-finite ids (NaN, Infinity) are rejected as
+	well, so the response is always valid JSON.
 
 2023-06-11  Kirill Pavlov <k@p99.io>
 
