@@ -306,6 +306,8 @@ class TestTypeErrorClassification(unittest.TestCase):
         self.assertEqual(self.call("partial", [1]), -32000)
         self.assertEqual(self.call("partial", [1, 2]), -32602)
 
+    @unittest.skipIf(sys.version_info < (3, 3),
+                     "Python 2 functools.wraps does not set __wrapped__")
     def test_decorated_function_uses_wrapped_signature(self):
         self.assertEqual(self.call("decorated", [1, 2]), -32000)
         self.assertEqual(self.call("decorated", [1]), -32602)

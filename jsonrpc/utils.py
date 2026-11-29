@@ -2,6 +2,7 @@
 from abc import ABCMeta, abstractmethod
 import datetime
 import decimal
+import functools
 import inspect
 import json
 import sys
@@ -64,9 +65,23 @@ def is_invalid_params_py2(func, *args, **kwargs):
     .. versionadded: 1.9.0
 
     .. versionchanged: 1.15.1
-      Support bound methods and functions with ``*args`` / ``**kwargs``.
+      Support bound methods, callable objects, ``functools.partial`` and
+      functions with ``*args`` / ``**kwargs``. Decorated functions are
+      checked against the wrapper's signature: Python 2 ``functools.wraps``
+      does not record the wrapped function.
 
     """
+    if isinstance(func, functools.partial):
+        keywords = dict(func.keywords or {})
+        keywords.update(kwargs)
+        return is_invalid_params_py2(
+            func.func, *(func.args + args), **keywords)
+
+    if not inspect.isfunction(func) and not inspect.ismethod(func) and \
+            not inspect.isclass(func) and hasattr(func, "__call__"):
+        # Callable object: inspect its __call__ method.
+        func = func.__call__
+
     if inspect.ismethod(func) and func.__self__ is not None:
         # Bound method: getargspec includes the bound first argument (self).
         args = (func.__self__,) + args
@@ -75,7 +90,7 @@ def is_invalid_params_py2(func, *args, **kwargs):
     try:
         funcargs, varargs, varkwargs, defaults = inspect.getargspec(func)
     except TypeError:
-        # Not a Python function (e.g. a callable object): cannot inspect.
+        # Not a Python function (e.g. a class): cannot inspect.
         return True
 
     unexpected = set(kwargs.keys()) - set(funcargs)

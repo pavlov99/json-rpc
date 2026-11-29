@@ -175,7 +175,6 @@ class TestIsInvalidParamsCallables(unittest.TestCase):
         self.assertFalse(is_invalid_params(func))
         self.assertFalse(is_invalid_params(func, 1, 2, b=3))
 
-    @unittest.skipIf(sys.version_info < (3, 3), "needs inspect.signature")
     def test_callable_object_and_partial(self):
         class Callable(object):
             def __call__(self, a):
