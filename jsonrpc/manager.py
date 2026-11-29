@@ -44,20 +44,37 @@ class JSONRPCResponseManager(object):
 
     @classmethod
     def handle(cls, request_str, dispatcher, context=None):
-        if isinstance(request_str, bytes):
-            request_str = request_str.decode("utf-8")
+        request, error = cls.parse_request(request_str)
+        if error is not None:
+            return error
 
+        return cls.handle_request(request, dispatcher, context)
+
+    @classmethod
+    def parse_request(cls, request_str):
+        """ Parse a JSON-RPC request (single or batch) from str or bytes.
+
+        :return tuple (request, error): the parsed request and None, or None
+            and a JSON-RPC 2.0 response with a Parse error (-32700) or
+            Invalid Request (-32600) error.
+
+        .. versionadded: 1.15.2
+
+        """
         try:
+            if isinstance(request_str, bytes):
+                request_str = request_str.decode("utf-8")
             data = json.loads(request_str)
-        except (TypeError, ValueError):
-            return JSONRPC20Response(error=JSONRPCParseError()._data)
+        except (TypeError, ValueError):  # incl. UnicodeDecodeError
+            return None, JSONRPC20Response(error=JSONRPCParseError()._data)
 
         try:
             request = JSONRPCRequest.from_data(data)
         except JSONRPCInvalidRequestException:
-            return JSONRPC20Response(error=JSONRPCInvalidRequest()._data)
+            return None, JSONRPC20Response(
+                error=JSONRPCInvalidRequest()._data)
 
-        return cls.handle_request(request, dispatcher, context)
+        return request, None
 
     @classmethod
     def handle_request(cls, request, dispatcher, context=None):

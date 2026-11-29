@@ -87,6 +87,25 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         self.assertEqual(data["error"]["code"], -32601)
         self.assertEqual(data["id"], 2)
 
+    def test_parse_request(self):
+        request, error = JSONRPCResponseManager.parse_request(
+            b'{"jsonrpc": "2.0", "method": "add", "id": 1}')
+        self.assertIsNone(error)
+        self.assertEqual(request.method, "add")
+
+        request, error = JSONRPCResponseManager.parse_request('{')
+        self.assertIsNone(request)
+        self.assertEqual(error.error["code"], -32700)
+
+        request, error = JSONRPCResponseManager.parse_request(
+            '{"jsonrpc": "2.0", "method": 1}')
+        self.assertIsNone(request)
+        self.assertEqual(error.error["code"], -32600)
+
+    def test_invalid_utf8_is_parse_error(self):
+        response = JSONRPCResponseManager.handle(b'\xff\xfe', self.dispatcher)
+        self.assertEqual(response.error["code"], -32700)
+
     def test_parse_error(self):
         req = '{"jsonrpc": "2.0", "method": "foobar, "params": "bar", "baz]'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)

@@ -9,6 +9,16 @@ import sys
 
 from . import six
 
+try:
+    from html import escape as _escape  # Python 3
+except ImportError:
+    from cgi import escape as _escape  # Python 2
+
+
+def html_escape(s):
+    """ Escape &, <, > and quotes for use in HTML."""
+    return _escape(s, quote=True)
+
 
 class JSONSerializable(six.with_metaclass(ABCMeta, object)):
 
@@ -53,6 +63,22 @@ class DatetimeDecimalEncoder(json.JSONEncoder):
             return o.isoformat()
 
         return json.JSONEncoder.default(self, o)
+
+
+def render_method_map(dispatcher):
+    """ HTML page listing the dispatcher's methods and their docstrings.
+
+    Used by the Django and Flask ``/map`` views. Method names and docstrings
+    are HTML-escaped.
+
+    .. versionadded: 1.15.2
+
+    """
+    return "<h1>JSON-RPC map</h1><pre>{0}</pre>".format("\n\n".join([
+        "{0}: {1}".format(html_escape(name), html_escape(
+            "None" if method.__doc__ is None else method.__doc__))
+        for name, method in dispatcher.items()
+    ]))
 
 
 def is_invalid_params_py2(func, *args, **kwargs):
