@@ -3,7 +3,11 @@ import json
 import logging
 import math
 
-from .exceptions import JSONRPCError, JSONRPCInvalidRequestException
+from .exceptions import (
+    JSONRPCError,
+    JSONRPCInvalidRequest,
+    JSONRPCInvalidRequestException,
+)
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse, serializes
 
 logger = logging.getLogger(__name__)
@@ -142,27 +146,44 @@ class JSONRPC20Request(JSONRPCBaseRequest):
         if not data:
             raise JSONRPCInvalidRequestException("[] value is not accepted")
 
-        if not all(isinstance(d, dict) for d in data):
+        if not is_batch:
+            return cls._from_element(data[0])
+
+        # Each batch element is parsed on its own: an invalid element gets
+        # its own Invalid Request response and the others still run (#137).
+        requests = []
+        invalid = []
+        for position, d in enumerate(data):
+            try:
+                requests.append(cls._from_element(d))
+            except JSONRPCInvalidRequestException:
+                invalid.append((position, JSONRPC20Response(
+                    error=JSONRPCInvalidRequest()._data)))
+
+        batch = JSONRPC20BatchRequest(*requests)
+        batch.invalid_responses = invalid
+        return batch
+
+    @classmethod
+    def _from_element(cls, d):
+        """ Parse one request object; raise JSONRPCInvalidRequestException."""
+        if not isinstance(d, dict):
             raise JSONRPCInvalidRequestException(
                 "Each request should be an object (dict)")
 
-        result = []
-        for d in data:
-            if not cls.REQUIRED_FIELDS <= set(d.keys()) <= cls.POSSIBLE_FIELDS:
-                extra = set(d.keys()) - cls.POSSIBLE_FIELDS
-                missed = cls.REQUIRED_FIELDS - set(d.keys())
-                msg = "Invalid request. Extra fields: {0}, Missed fields: {1}"
-                raise JSONRPCInvalidRequestException(msg.format(extra, missed))
+        if not cls.REQUIRED_FIELDS <= set(d.keys()) <= cls.POSSIBLE_FIELDS:
+            extra = set(d.keys()) - cls.POSSIBLE_FIELDS
+            missed = cls.REQUIRED_FIELDS - set(d.keys())
+            msg = "Invalid request. Extra fields: {0}, Missed fields: {1}"
+            raise JSONRPCInvalidRequestException(msg.format(extra, missed))
 
-            try:
-                result.append(JSONRPC20Request(
-                    method=d["method"], params=d.get("params"),
-                    _id=d.get("id"), is_notification="id" not in d,
-                ))
-            except ValueError as e:
-                raise JSONRPCInvalidRequestException(str(e))
-
-        return JSONRPC20BatchRequest(*result) if is_batch else result[0]
+        try:
+            return JSONRPC20Request(
+                method=d["method"], params=d.get("params"),
+                _id=d.get("id"), is_notification="id" not in d,
+            )
+        except ValueError as e:
+            raise JSONRPCInvalidRequestException(str(e))
 
 
 class JSONRPC20BatchRequest(object):
@@ -177,6 +198,10 @@ class JSONRPC20BatchRequest(object):
 
     def __init__(self, *requests):
         self.requests = requests
+        # (position, JSONRPC20Response) for batch elements that were not
+        # valid requests; set by JSONRPC20Request.from_data. Positions count
+        # all elements of the batch, valid or not.
+        self.invalid_responses = []
 
     @classmethod
     def from_json(cls, json_str):

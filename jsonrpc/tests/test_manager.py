@@ -87,6 +87,65 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         self.assertEqual(data["error"]["code"], -32601)
         self.assertEqual(data["id"], 2)
 
+    def test_batch_invalid_element_does_not_fail_batch(self):
+        # #137: reproduction from the issue.
+        req = '[{"jsonrpc": "2.0", "method": "add", "params": [[1, 2]], ' \
+              '"id": 1}, 1]'
+        response = JSONRPCResponseManager.handle(req, self.dispatcher)
+        self.assertEqual(json.loads(response.json), [
+            {"jsonrpc": "2.0", "result": 3, "id": 1},
+            {"jsonrpc": "2.0", "error": {
+                "code": -32600, "message": "Invalid Request"}, "id": None},
+        ])
+
+    def test_batch_invalid_elements_keep_their_position(self):
+        req = json.dumps([
+            {"jsonrpc": "2.0", "method": 1, "id": 1},           # invalid
+            {"jsonrpc": "2.0", "method": "add", "params": [[1]], "id": 2},
+            {"jsonrpc": "2.0", "method": "long_time_method"},   # notification
+            {"foo": "bar"},                                     # invalid
+            {"jsonrpc": "2.0", "method": "add", "params": [[2]], "id": 3},
+        ])
+        data = json.loads(
+            JSONRPCResponseManager.handle(req, self.dispatcher).json)
+        self.assertEqual([d.get("result", d.get("error", {}).get("code"))
+                          for d in data], [-32600, 1, -32600, 2])
+        self.assertEqual([d["id"] for d in data], [None, 2, None, 3])
+
+    def test_batch_with_only_invalid_notifications_still_responds(self):
+        # An invalid element can't be recognized as a notification.
+        req = '[{"jsonrpc": "2.0", "method": 1}]'
+        data = json.loads(
+            JSONRPCResponseManager.handle(req, self.dispatcher).json)
+        self.assertEqual(data[0]["error"]["code"], -32600)
+
+    def test_from_data_batch_keeps_valid_requests(self):
+        batch = JSONRPC20Request.from_data(
+            [{"jsonrpc": "2.0", "method": "add", "id": 1}, 1])
+        self.assertIsInstance(batch, JSONRPC20BatchRequest)
+        self.assertEqual([r._id for r in batch.requests], [1])
+        self.assertEqual([p for p, _ in batch.invalid_responses], [1])
+
+    def test_from_data_single_invalid_still_raises(self):
+        from ..exceptions import JSONRPCInvalidRequestException
+        with self.assertRaises(JSONRPCInvalidRequestException):
+            JSONRPC20Request.from_data({"jsonrpc": "2.0", "method": 1})
+        with self.assertRaises(JSONRPCInvalidRequestException):
+            JSONRPC20Request.from_data([])
+
+    def test_rpc10_notification_null_id(self):
+        # #176: used to raise "id could not be null for JSON-RPC1.0 Response".
+        self.long_time_method.reset_mock()
+        req = '{"method": "long_time_method", "params": [], "id": null}'
+        self.assertIsNone(JSONRPCResponseManager.handle(req, self.dispatcher))
+        self.long_time_method.assert_called_once_with()
+
+    def test_rpc10_notification_errors_are_not_returned(self):
+        for method in ("does_not_exist", "error", "type_error", "multiply"):
+            req = '{"method": "%s", "params": [], "id": null}' % method
+            self.assertIsNone(
+                JSONRPCResponseManager.handle(req, self.dispatcher), method)
+
     def test_parse_request(self):
         request, error = JSONRPCResponseManager.parse_request(
             b'{"jsonrpc": "2.0", "method": "add", "id": 1}')

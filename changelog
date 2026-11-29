@@ -4,6 +4,26 @@
 	type, missing message, unknown keys) raises without changing the
 	response. Before, the invalid error was stored first, leaving a
 	response with both a result and an invalid error.
+	* FIX: in a JSON-RPC 2.0 batch, each invalid element gets its own
+	Invalid Request error (id null) and the valid elements still run, as
+	the specification requires (#137). Before, one invalid element
+	turned the whole batch into a single Invalid Request error and no
+	method ran. Responses keep the order of the batch elements. A batch
+	of only invalid elements, such as [1], now returns an array of
+	errors. JSONRPC20Request.from_data returns such batches with the
+	valid requests in .requests and the errors in .invalid_responses;
+	single invalid requests and [] still raise.
+	* FIX: a JSON-RPC 1.0 notification ("id": null) runs the method and
+	returns no response; it used to raise ValueError, i.e. HTTP 500 in
+	the backends (#176). The manager no longer builds responses for
+	notifications at all.
+	* FIX: the Django backend sends an empty body for notifications
+	instead of the text "None", which is not JSON.
+	* FIX: the Django backend no longer turns empty params ([]) into {}
+	before adding the request, which broke every JSON-RPC 1.0 call
+	without arguments (HTTP 500). For 2.0 requests with "params": [] the
+	Django request is now passed positionally instead of as a keyword;
+	methods defined as def method(request) are unaffected.
 
 2026-11-29  Kirill Pavlov <k@p99.io>
 
