@@ -413,6 +413,14 @@ class TestJSONRPC10Response(unittest.TestCase):
             {"code": 1, "message": "error"},
         )
 
+    def test_invalid_error_leaves_response_unchanged(self):
+        for error in ({"code": "1", "message": "error"}, {"code": 1}, "error"):
+            response = JSONRPC10Response(result="ok", _id=1)
+            with self.assertRaises((TypeError, ValueError)):
+                response.error = error
+            self.assertEqual(response.data,
+                             {"result": "ok", "error": None, "id": 1})
+
     def test_setting_empty_error_keeps_result(self):
         response = JSONRPC10Response(**self.response_success_params)
         self.assertEqual(response.data["result"], "")

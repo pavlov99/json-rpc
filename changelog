@@ -1,5 +1,9 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* FIX: setting an invalid error on a response (wrong code or message
+	type, missing message, unknown keys) raises without changing the
+	response. Before, the invalid error was stored first, leaving a
+	response with both a result and an invalid error.
 	* FIX: in a JSON-RPC 2.0 batch, each invalid element gets its own
 	Invalid Request error (id null) and the valid elements still run, as
 	the specification requires (#137). Before, one invalid element

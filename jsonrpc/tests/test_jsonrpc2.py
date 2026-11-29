@@ -689,6 +689,19 @@ class TestJSONRPC20Response(unittest.TestCase):
             with self.assertRaises(ValueError):
                 response._id = value
 
+    def test_invalid_error_leaves_response_unchanged(self):
+        for error in ({"code": "1", "message": "error"},   # code not int
+                      {"code": 1},                           # no message
+                      {"code": 1, "message": "e", "x": 1},   # unknown key
+                      "error"):                              # not a dict
+            response = JSONRPC20Response(result="ok", _id=1)
+            with self.assertRaises((TypeError, ValueError)):
+                response.error = error
+            self.assertEqual(response.data, {
+                "jsonrpc": "2.0", "result": "ok", "id": 1})
+            self.assertIsNone(response.error)
+            response.result = "still settable"
+
     def test_data_result(self):
         r = JSONRPC20Response(result="")
         self.assertEqual(json.loads(r.json), r.data)
