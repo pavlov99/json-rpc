@@ -186,3 +186,40 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         response = JSONRPCResponseManager.handle(request.json, self.dispatcher,
                                                  context={})
         self.assertEqual(response.data["result"], 42)
+
+    def test_context_does_not_mutate_request_params(self):
+        request = JSONRPC20Request("return_json_rpc_id", {}, _id=42)
+        response = JSONRPCResponseManager.handle(request.json, self.dispatcher,
+                                                 context={})
+        self.assertEqual(response.data["result"], 42)
+        self.assertEqual(response.request.params, {})
+
+    def test_context_does_not_mutate_caller_dict(self):
+        context = {"user": "alice"}
+        request = JSONRPC20Request("return_json_rpc_id", _id=42)
+        response = JSONRPCResponseManager.handle(request.json, self.dispatcher,
+                                                 context=context)
+        self.assertEqual(response.data["result"], 42)
+        self.assertEqual(context, {"user": "alice"})
+
+    def test_context_is_per_call_in_batch(self):
+        seen = []
+
+        @self.dispatcher.add_method(context_arg="context")
+        def remember_request(context):
+            seen.append(context)
+            return context["user"]
+
+        req = '''[
+            {"jsonrpc": "2.0", "method": "remember_request", "id": 1,
+             "params": {}},
+            {"jsonrpc": "2.0", "method": "remember_request", "id": 2,
+             "params": {}}
+        ]'''
+        response = JSONRPCResponseManager.handle(req, self.dispatcher,
+                                                 context={"user": "alice"})
+        self.assertEqual([r["result"] for r in response.data],
+                         ["alice", "alice"])
+        self.assertEqual([c["request"]._id for c in seen], [1, 2])
+        for r in response.request.requests:
+            self.assertEqual(r.params, {})
