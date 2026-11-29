@@ -91,12 +91,16 @@ Fix these with a regression test each. Spec: https://www.jsonrpc.org/specificati
 
 Tracked publicly in https://github.com/pavlov99/json-rpc/issues/155 (pinned), with milestones
 `1.15.x maintenance` (phases 0–1: #128, #133–#140, #47, #113, #46) and `2.0.0`
-(phases 2–5: #141–#154, #119, #116, #59, #40, #118, #124). Reference the issue in commits/PRs
-(`Fixes #N`) and tick the box in #155 when done.
+(phases 2–5: #141–#154, #170–#175, #119, #116, #59, #40, #118, #124). Reference the issue in
+commits/PRs (`Fixes #N`) and tick the box in #155 when done.
+
+**2.0 is developed on `master`** (no long-lived `v2` branch) once 1.15.2 is released and the
+`1.x` maintenance branch is created from it; 1.15.x fixes then target `1.x`. The step-by-step
+plan is in `docs/design/v2.md`.
 
 ## Architectural direction
 
-Agreed principles for changes:
+Full design, decisions and open questions: `docs/design/v2.md`. Summary:
 - **Keep**: zero runtime dependencies, transport-agnostic core, the `Dispatcher` decorator API,
   and `JSONRPCResponseManager.handle(...)` as a compatibility shim.
 - **Sans-IO core**: `parse(bytes|str) -> list[Call | ErrorReply]` (never raises, per-element
@@ -108,7 +112,15 @@ Agreed principles for changes:
   `expose_exception_details` (default False in 2.0).
 - **Single exception hierarchy**: error classes are `Exception` subclasses carrying
   code/message/data, so users can `raise InvalidParams(...)` or define app errors (#40).
-- **Models** become plain dataclasses; validation lives in `parse`, not property setters.
+- **Models** become frozen dataclasses; validation lives in `parse`, not property setters.
+  A response is `Result` or `Failure` (two types); notifications use a `NO_ID` marker; `id`,
+  not `_id`; batches are plain lists.
+- **JSON-RPC 1.0 and 2.0** are separate wire-format modules (`v1.py`, `v2.py`) with no shared
+  base classes; 1.0 is opt-in (#172).
+- **Signatures** are computed at registration and params bound before the call.
+- **Call context** via a `contextvars` `current_call()` (#170); `context_arg` is compat only.
+- **Adapters**: generic WSGI and ASGI (#171); Django/Flask helpers are thin layers on top.
+- **Compat layer** (#149) is required for all of 2.x: the 1.x test suite is kept as its tests.
 - Async lives in this package (separate module, shared core) rather than the `ajsonrpc` fork.
   Most-requested feature since 2015 (#30, #87, #116, #127, #129); previous PRs were rejected
   for copy-pasting the manager — do not repeat that.
