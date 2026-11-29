@@ -269,3 +269,35 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         self.assertEqual([c["request"]._id for c in seen], [1, 2])
         for r in response.request.requests:
             self.assertEqual(r.params, {})
+
+    def test_context_method_type_error_is_server_error(self):
+        @self.dispatcher.add_method(context_arg="ctx")
+        def boom(a, ctx):
+            return len(a)  # TypeError raised inside the method
+
+        req = '{"jsonrpc": "2.0", "method": "boom", "params": [1], "id": 1}'
+        response = JSONRPCResponseManager.handle(req, self.dispatcher,
+                                                 context={})
+        self.assertEqual(response.error["code"], -32000)
+        self.assertEqual(response.error["message"], "Server error")
+
+    def test_context_keeps_dict_subclass_type_and_attributes(self):
+        class Context(dict):
+            pass
+
+        context = Context(role="admin")
+        context.user = "alice"
+        seen = []
+
+        @self.dispatcher.add_method(context_arg="context")
+        def whoami(context):
+            seen.append(context)
+            return [context.user, context["role"]]
+
+        request = JSONRPC20Request("whoami", _id=1)
+        response = JSONRPCResponseManager.handle(request.json, self.dispatcher,
+                                                 context=context)
+        self.assertEqual(response.data["result"], ["alice", "admin"])
+        self.assertIsInstance(seen[0], Context)
+        self.assertIsNot(seen[0], context)
+        self.assertEqual(context, {"role": "admin"})

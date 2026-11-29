@@ -1,3 +1,14 @@
+2026-11-29  KainanP <KainanP@users.noreply.github.com>
+
+	* FIX: methods registered with a context argument no longer mutate
+	request.params or the caller's context dict (#136). Each call gets a
+	shallow copy of the context (same type) with its own "request", so
+	code that wrote into the context to pass something back to the
+	caller will not see it there any more.
+	* FIX: a TypeError raised inside a method that takes a context
+	argument now returns -32000 Server error instead of -32602 Invalid
+	params.
+
 2026-11-29  Kirill Pavlov <k@p99.io>
 
 	* FIX: JSON-RPC 1.0 responses always include both "result" and

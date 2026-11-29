@@ -1,3 +1,4 @@
+import copy
 import json
 import logging
 from .utils import is_invalid_params
@@ -118,7 +119,7 @@ class JSONRPCResponseManager(object):
                         context_arg = dispatcher.context_arg_for_method.get(
                             request.method)
                         if context_arg:
-                            call_context = dict(context)
+                            call_context = copy.copy(context)
                             call_context["request"] = request
                             kwargs[context_arg] = call_context
                     result = method(*request.args, **kwargs)
