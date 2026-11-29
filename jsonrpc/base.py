@@ -1,4 +1,18 @@
+import logging
+
+from .exceptions import JSONRPCInternalError
 from .utils import JSONSerializable
+
+logger = logging.getLogger(__name__)
+
+
+def serializes(serialize, data):
+    """ Return True if serialize(data) succeeds."""
+    try:
+        serialize(data)
+    except Exception:
+        return False
+    return True
 
 
 class JSONRPCBaseRequest(JSONSerializable):
@@ -84,4 +98,48 @@ class JSONRPCBaseResponse(JSONSerializable):
 
     @property
     def json(self):
-        return self.serialize(self.data)
+        """ Serialized response; always a valid JSON-RPC response.
+
+        If the response cannot be serialized (e.g. a method returned an
+        object the serializer does not support), a fallback response for the
+        same id is serialized instead, see fallback_data.
+
+        .. versionchanged: 1.15.1
+          Never raises on unserializable data.
+
+        """
+        try:
+            return self.serialize(self.data)
+        except Exception:
+            logger.exception(
+                "Could not serialize JSON-RPC response (id=%r), "
+                "sending a fallback response", self._id)
+
+        return self.serialize(self.fallback_data(self.serialize))
+
+    def fallback_data(self, serialize):
+        """ Data to send instead of self.data when it cannot be serialized.
+
+        For an error built from an exception (data with "args"), the args are
+        replaced by their repr(), keeping the error code, type and message.
+        Otherwise the response is replaced by an Internal error (-32603)
+        without data.
+
+        .. versionadded: 1.15.1
+
+        """
+        data = self.data
+        error = data.get("error")
+        error_data = error.get("data") if isinstance(error, dict) else None
+        if isinstance(error_data, dict) and "args" in error_data:
+            args = error_data["args"]
+            if isinstance(args, (list, tuple)):
+                args = [repr(arg) for arg in args]
+            else:
+                args = repr(args)
+            safe = dict(data, error=dict(
+                error, data=dict(error_data, args=args)))
+            if serializes(serialize, safe):
+                return safe
+
+        return type(self)(error=JSONRPCInternalError()._data, _id=self._id).data

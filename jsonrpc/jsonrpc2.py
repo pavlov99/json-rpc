@@ -1,9 +1,12 @@
 from . import six
 import json
+import logging
 import math
 
 from .exceptions import JSONRPCError, JSONRPCInvalidRequestException
-from .base import JSONRPCBaseRequest, JSONRPCBaseResponse
+from .base import JSONRPCBaseRequest, JSONRPCBaseResponse, serializes
+
+logger = logging.getLogger(__name__)
 
 
 def _validate_id(value):
@@ -268,6 +271,8 @@ class JSONRPC20BatchResponse(object):
 
     JSONRPC_VERSION = "2.0"
 
+    serialize = staticmethod(json.dumps)
+
     def __init__(self, *responses):
         self.responses = responses
         self.request = None  # type: JSONRPC20BatchRequest
@@ -278,7 +283,30 @@ class JSONRPC20BatchResponse(object):
 
     @property
     def json(self):
-        return json.dumps(self.data)
+        """ Serialized batch response; always valid JSON-RPC.
+
+        A response that cannot be serialized is replaced by its fallback
+        (see JSONRPCBaseResponse.fallback_data); the others are kept.
+
+        .. versionchanged: 1.15.1
+          Uses self.serialize (as single responses do) and never raises on
+          unserializable data.
+
+        """
+        try:
+            return self.serialize(self.data)
+        except Exception:
+            logger.exception(
+                "Could not serialize JSON-RPC batch response, "
+                "sending fallbacks for the failing responses")
+
+        data = []
+        for response in self.responses:
+            response_data = response.data
+            if not serializes(self.serialize, response_data):
+                response_data = response.fallback_data(self.serialize)
+            data.append(response_data)
+        return self.serialize(data)
 
     def __iter__(self):
         return iter(self.responses)

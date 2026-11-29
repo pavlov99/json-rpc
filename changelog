@@ -1,5 +1,19 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* FIX: a response that cannot be serialized no longer raises from
+	.json (an HTTP 500 in the Django/Flask backends); a valid JSON-RPC
+	response for the same id is sent instead (#139, #46). If a server
+	error's exception args cannot be serialized, they are sent as their
+	repr(), keeping the error code, type and message. Otherwise, e.g.
+	for an unserializable result, the response becomes -32603 Internal
+	error without data. The original error is logged.
+	* FIX: batch responses use the response serializer set by the
+	Django/Flask backends, so datetime and Decimal results now
+	serialize in batches as they do in single calls. In a batch, only
+	the responses that cannot be serialized are replaced.
+
+2026-11-29  Kirill Pavlov <k@p99.io>
+
 	* FIX: a TypeError raised inside a method is reported as Server error
 	(-32000) instead of Invalid params (-32602) for bound methods
 	(add_object, add_class), callable objects, functools.partial,
