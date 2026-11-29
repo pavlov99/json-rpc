@@ -1,3 +1,4 @@
+import copy
 import json
 import logging
 from .utils import is_invalid_params
@@ -109,14 +110,18 @@ class JSONRPCResponseManager(object):
             except KeyError:
                 output = make_response(error=JSONRPCMethodNotFound()._data)
             else:
+                # Copy, so that neither the request params nor the caller's
+                # context dict are modified, and each call in a batch gets
+                # its own "request".
+                kwargs = dict(request.kwargs)
                 try:
-                    kwargs = request.kwargs
                     if context is not None:
                         context_arg = dispatcher.context_arg_for_method.get(
                             request.method)
                         if context_arg:
-                            context["request"] = request
-                            kwargs[context_arg] = context
+                            call_context = copy.copy(context)
+                            call_context["request"] = request
+                            kwargs[context_arg] = call_context
                     result = method(*request.args, **kwargs)
                 except JSONRPCDispatchException as e:
                     output = make_response(error=e.error._data)
