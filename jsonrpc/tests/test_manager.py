@@ -323,4 +323,8 @@ class TestTypeErrorClassification(unittest.TestCase):
             request.json, self.dispatcher)
         self.assertEqual(response.error["message"], "Server error")
         self.assertEqual(response.error["data"]["type"], "TypeError")
-        self.assertIn("len()", response.error["data"]["message"])
+        try:
+            len(1)
+        except TypeError as e:
+            inner_message = str(e)  # interpreter-specific wording
+        self.assertEqual(response.error["data"]["message"], inner_message)

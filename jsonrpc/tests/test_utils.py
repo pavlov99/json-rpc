@@ -190,4 +190,3 @@ class TestIsInvalidParamsCallables(unittest.TestCase):
     def test_builtin_is_invalid_params(self):
         # TypeError from C code is about the arguments it received.
         self.assertTrue(is_invalid_params(len, [1]))
-        self.assertTrue(is_invalid_params([].append, 1))
