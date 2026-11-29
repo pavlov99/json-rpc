@@ -71,6 +71,21 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         response = JSONRPCResponseManager.handle(request.json, self.dispatcher)
         self.assertTrue(isinstance(response, JSONRPC10Response))
 
+    def test_rpc10_response_has_result_and_error(self):
+        # JSON-RPC 1.0 responses carry both members, the unused one null (#113)
+        req = '{"method": "add", "params": [[1, 2]], "id": 1}'
+        response = JSONRPCResponseManager.handle(req, self.dispatcher)
+        self.assertEqual(json.loads(response.json), {
+            "result": 3, "error": None, "id": 1})
+
+        req = '{"method": "does_not_exist", "params": [], "id": 2}'
+        data = json.loads(
+            JSONRPCResponseManager.handle(req, self.dispatcher).json)
+        self.assertEqual(sorted(data), ["error", "id", "result"])
+        self.assertIsNone(data["result"])
+        self.assertEqual(data["error"]["code"], -32601)
+        self.assertEqual(data["id"], 2)
+
     def test_parse_error(self):
         req = '{"jsonrpc": "2.0", "method": "foobar, "params": "bar", "baz]'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
