@@ -116,6 +116,11 @@ class JSONRPCResponseManager(object):
         """
         for request in requests:
             def make_response(**kwargs):
+                if request.is_notification:
+                    # No response is sent, so none is built: a JSON-RPC 1.0
+                    # response can't have a null id (#176).
+                    return None
+
                 response = cls.RESPONSE_CLASS_MAP[request.JSONRPC_VERSION](
                     _id=request._id, **kwargs)
                 response.request = request
