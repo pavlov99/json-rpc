@@ -138,7 +138,7 @@ def is_invalid_params_py3(func, *args, **kwargs):
 
 
 def is_invalid_params(func, *args, **kwargs):
-    """ Check, whether TypeError from func(*args, **kwargs) is caused by params.
+    """ Check, whether TypeError from func(*args, **kwargs) is due to params.
 
     Called after func(*args, **kwargs) raised TypeError. Returns True if the
     parameters do not match the signature of func (the client sent invalid

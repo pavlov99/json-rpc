@@ -1,3 +1,12 @@
+2026-11-29  Kirill Pavlov <k@p99.io>
+
+	* REL: 1.15.1, bug fixes for spec compliance and error reporting.
+	Some responses change, see the entries below: JSON-RPC 1.0
+	responses always carry "result" and "error"; boolean ids get
+	Invalid Request; TypeErrors raised inside methods are Server errors;
+	unserializable responses become JSON-RPC errors instead of raising.
+	Tested on CPython 2.7, 3.6-3.14 and PyPy 2.7/3.11.
+
 2026-11-29  KainanP <KainanP@users.noreply.github.com>
 
 	* FIX: methods registered with a context argument no longer mutate

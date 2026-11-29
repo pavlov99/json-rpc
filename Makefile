@@ -16,9 +16,11 @@ clean:
 	@find . -name *\__pycache__ -delete
 
 .PHONY: upload
-# target: upload - Upload module on PyPI
-upload:
-	@python setup.py sdist bdist_wheel upload || echo 'Upload already'
+# target: upload - Build sdist and wheel and upload them to PyPI (pip install build twine)
+upload: clean
+	python -m build
+	python -m twine check --strict dist/*
+	python -m twine upload dist/*
 
 .PHONY: serve
 # target: serve - server docs

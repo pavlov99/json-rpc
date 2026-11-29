@@ -52,26 +52,30 @@ Fix these with a regression test each. Spec: https://www.jsonrpc.org/specificati
 1. **Batch with one invalid element** (`[{valid}, 1]`) returns a single `Invalid Request`;
    spec requires one error per invalid element and valid calls still executed.
    Cause: `JSONRPC20Request.from_data` raises on the first bad element.
-2. **`TypeError` inside a method is misreported as Invalid params** for bound methods
+2. ~~**`TypeError` inside a method is misreported as Invalid params** for bound methods
    (`utils.is_invalid_params` returns True whenever `not inspect.isfunction(func)`) and for
-   `*args, **kwargs` functions (issue #47). Correct approach: `inspect.signature(f).bind(...)`
-   *before* calling; bind failure → -32602, anything raised afterwards → -32000.
-3. **Serialization happens outside the error boundary.** The manager returns objects; `.json`
-   is called later by the caller. Non-serializable results or exception args (#46) raise
-   `TypeError` → HTTP 500 instead of a JSON-RPC error.
+   `*args, **kwargs` functions (issue #47). Correct approach:
+   `inspect.signature(f).bind(...)` *before* calling; bind failure → -32602, anything raised
+   afterwards → -32000.~~ Fixed in #165 (`Signature.bind` after the TypeError, keeping the
+   original message).
+3. ~~**Serialization happens outside the error boundary.** The manager returns objects;
+   `.json` is called later by the caller. Non-serializable results or exception args (#46)
+   raise `TypeError` → HTTP 500 instead of a JSON-RPC error.~~ Fixed for 1.x in #166
+   (fallback in `.json`); the 2.0 core still moves serialization into `render`.
 4. **`rpc.*` method names rejected in the request model** (`jsonrpc2.py` method setter), so
    OpenRPC `rpc.discover` can never be served (#119, PR #120). This is server policy and
    belongs in dispatch, not parsing.
-5. **id validation**: float ids rejected (spec allows Numbers); `true`/`false` accepted because
-   `bool` is an `int` subclass.
-6. **`context_arg` mutates state**: writes the context into `request.params` (since
+5. ~~**id validation**: float ids rejected (spec allows Numbers); `true`/`false` accepted
+   because `bool` is an `int` subclass.~~ Fixed in #161.
+6. ~~**`context_arg` mutates state**: writes the context into `request.params` (since
    `request.kwargs` returns the params dict itself) and sets `context["request"]` on the
-   caller's dict, shared across a batch (`manager.py` `_get_responses`).
-7. **JSON-RPC 1.0 responses omit `"error": null` / `"result": null`** (#113); 1.0 requires both.
+   caller's dict, shared across a batch (`manager.py` `_get_responses`).~~ Fixed in #163.
+7. ~~**JSON-RPC 1.0 responses omit `"error": null` / `"result": null`** (#113); 1.0 requires
+   both.~~ Fixed in #164.
 8. **Exception details leak to clients**: every unhandled exception's type, args and message
    are returned in `error.data`. No way to disable or redact. Security concern.
-9. `error` setters do `self._data.pop('value', None)` — typo for `'result'`
-   (`jsonrpc1.py`, `jsonrpc2.py`).
+9. ~~`error` setters do `self._data.pop('value', None)` — typo for `'result'`
+   (`jsonrpc1.py`, `jsonrpc2.py`).~~ Fixed in #162.
 10. Notifications swallow errors silently with no hook (#124); no hook to map exceptions to
     transport status, e.g. HTTP 401 (#118).
 11. Backends: JSON parsed twice per request; `response.serialize` monkeypatched per instance;
@@ -79,10 +83,9 @@ Fix these with a regression test each. Spec: https://www.jsonrpc.org/specificati
     newer `context_arg` is the better mechanism); Flask `check_content_type` never checks
     the content type; `/map` view renders docstrings without HTML escaping; unused `time` import.
 12. ~~`jsonrpc.py` and `jsonrpc2.py` begin with a UTF-8 BOM.~~ Fixed in #158.
-13. Packaging: `setup.py` imports the package to read the version; `Makefile upload` uses the
-    removed `setup.py upload` (use `python -m build` + `twine upload`). Moves to
-    `pyproject.toml` in 2.0 (#141). (Phase 0 already added `python_requires`, fixed
-    classifiers and release tags.)
+13. Packaging: `setup.py` imports the package to read the version; moves to `pyproject.toml`
+    in 2.0 (#141). (Already done: `python_requires`, classifiers, release tags, and
+    `make upload` using `python -m build` + `twine`.)
 
 ## Roadmap
 
