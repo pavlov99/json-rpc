@@ -118,18 +118,19 @@ class TestJSONRPCExamples(unittest.TestCase):
         ))
 
     def test_rpc_call_with_rpc_call_with_an_invalid_batch_but_not_empty(self):
+        # The spec returns an array with one error, not a single error (#137).
         req = '[1]'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
         self.assertTrue(isjsonequal(
             response.json,
-            '{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}'  # noqa
+            '[{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}]'  # noqa
         ))
 
     def test_rpc_call_with_invalid_batch(self):
         req = '[1,2,3]'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(
-            response,
+        self.assertEqual(
+            json.loads(response.json),
             json.loads("""[
                 {"jsonrpc": "2.0", "error": {"code": -32600,
                 "message": "Invalid Request"}, "id": null},
@@ -151,9 +152,15 @@ class TestJSONRPCExamples(unittest.TestCase):
             "params": {"name": "myself"}, "id": "5"},
             {"jsonrpc": "2.0", "method": "get_data", "id": "9"}
         ]"""
-        response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(
-            response,
+        dispatcher = dict(
+            self.dispatcher,
+            sum=lambda *args: sum(args),
+            notify_hello=lambda *args: None,
+            get_data=lambda: ["hello", 5],
+        )
+        response = JSONRPCResponseManager.handle(req, dispatcher)
+        self.assertEqual(
+            json.loads(response.json),
             json.loads("""[
                 {"jsonrpc": "2.0", "result": 7, "id": "1"},
                 {"jsonrpc": "2.0", "result": 19, "id": "2"},

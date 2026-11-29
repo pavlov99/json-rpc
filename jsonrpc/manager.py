@@ -88,10 +88,11 @@ class JSONRPCResponseManager(object):
         .. versionadded: 1.8.0
 
         """
-        rs = request if isinstance(request, JSONRPC20BatchRequest) \
-            else [request]
-        responses = [r for r in cls._get_responses(rs, dispatcher, context)
-                     if r is not None]
+        if isinstance(request, JSONRPC20BatchRequest):
+            responses = cls._get_batch_responses(request, dispatcher, context)
+        else:
+            responses = [r for r in cls._get_responses(
+                [request], dispatcher, context) if r is not None]
 
         # notifications
         if not responses:
@@ -103,6 +104,26 @@ class JSONRPCResponseManager(object):
             return response
         else:
             return responses[0]
+
+    @classmethod
+    def _get_batch_responses(cls, batch, dispatcher, context=None):
+        """ Responses for a batch, in the order of its elements.
+
+        Invalid elements (batch.invalid_responses) keep their position.
+
+        .. versionadded: 1.15.2
+
+        """
+        invalid = dict(getattr(batch, "invalid_responses", ()))
+        requests = iter(batch.requests)
+        responses = []
+        for position in range(len(batch.requests) + len(invalid)):
+            if position in invalid:
+                responses.append(invalid[position])
+                continue
+            responses.extend(r for r in cls._get_responses(
+                [next(requests)], dispatcher, context) if r is not None)
+        return responses
 
     @classmethod
     def _get_responses(cls, requests, dispatcher, context=None):

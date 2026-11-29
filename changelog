@@ -1,5 +1,17 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* FIX: in a JSON-RPC 2.0 batch, each invalid element gets its own
+	Invalid Request error (id null) and the valid elements still run, as
+	the specification requires (#137). Before, one invalid element
+	turned the whole batch into a single Invalid Request error and no
+	method ran. Responses keep the order of the batch elements. A batch
+	of only invalid elements, such as [1], now returns an array of
+	errors. JSONRPC20Request.from_data returns such batches with the
+	valid requests in .requests and the errors in .invalid_responses;
+	single invalid requests and [] still raise.
+
+2026-11-29  Kirill Pavlov <k@p99.io>
+
 	* FIX: the /map view of the Django and Flask backends HTML-escapes
 	method names and docstrings (#140).
 	* FIX: the Flask backend enforces check_content_type (default True):
