@@ -103,6 +103,14 @@ class TestFlaskBackend(unittest.TestCase):
         data = json.loads(response.data.decode('utf8'))
         self.assertEqual(data['error']['code'], -32600)
 
+    def test_notification_has_empty_body(self):
+        for body in ('{"jsonrpc": "2.0", "method": "dummy"}',
+                     '{"method": "dummy", "params": [], "id": null}'):
+            response = self.client.post(
+                '/', data=body, content_type='application/json')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data, b'')
+
     def test_method_not_allowed(self):
         response = self.client.get(
             '/',

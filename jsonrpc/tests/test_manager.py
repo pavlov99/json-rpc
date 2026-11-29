@@ -133,6 +133,19 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC20Request.from_data([])
 
+    def test_rpc10_notification_null_id(self):
+        # #176: used to raise "id could not be null for JSON-RPC1.0 Response".
+        self.long_time_method.reset_mock()
+        req = '{"method": "long_time_method", "params": [], "id": null}'
+        self.assertIsNone(JSONRPCResponseManager.handle(req, self.dispatcher))
+        self.long_time_method.assert_called_once_with()
+
+    def test_rpc10_notification_errors_are_not_returned(self):
+        for method in ("does_not_exist", "error", "type_error", "multiply"):
+            req = '{"method": "%s", "params": [], "id": null}' % method
+            self.assertIsNone(
+                JSONRPCResponseManager.handle(req, self.dispatcher), method)
+
     def test_parse_request(self):
         request, error = JSONRPCResponseManager.parse_request(
             b'{"jsonrpc": "2.0", "method": "add", "id": 1}')

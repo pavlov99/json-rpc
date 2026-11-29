@@ -9,6 +9,17 @@
 	errors. JSONRPC20Request.from_data returns such batches with the
 	valid requests in .requests and the errors in .invalid_responses;
 	single invalid requests and [] still raise.
+	* FIX: a JSON-RPC 1.0 notification ("id": null) runs the method and
+	returns no response; it used to raise ValueError, i.e. HTTP 500 in
+	the backends (#176). The manager no longer builds responses for
+	notifications at all.
+	* FIX: the Django backend sends an empty body for notifications
+	instead of the text "None", which is not JSON.
+	* FIX: the Django backend no longer turns empty params ([]) into {}
+	before adding the request, which broke every JSON-RPC 1.0 call
+	without arguments (HTTP 500). For 2.0 requests with "params": [] the
+	Django request is now passed positionally instead of as a keyword;
+	methods defined as def method(request) are unaffected.
 
 2026-11-29  Kirill Pavlov <k@p99.io>
 
