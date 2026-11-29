@@ -1,5 +1,12 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* FIX: setting an invalid error on a response (wrong code or message
+	type, missing message, unknown keys) raises without changing the
+	response. Before, the invalid error was stored first, leaving a
+	response with both a result and an invalid error.
+
+2026-11-29  Kirill Pavlov <k@p99.io>
+
 	* FIX: the /map view of the Django and Flask backends HTML-escapes
 	method names and docstrings (#140).
 	* FIX: the Flask backend enforces check_content_type (default True):

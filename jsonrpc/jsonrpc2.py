@@ -252,9 +252,10 @@ class JSONRPC20Response(JSONRPCBaseResponse):
     @error.setter
     def error(self, value):
         if value:
-            self._data["error"] = value
-            # Test error
+            # Validate before storing, so an invalid error leaves the
+            # response unchanged.
             JSONRPCError(**value)
+            self._data["error"] = value
             self._data.pop("result", None)
 
     @property
