@@ -115,6 +115,19 @@ class TestDjangoBackend(TestCase):
         data = json.loads(response.content.decode('utf8'))
         self.assertEqual(data['error']['code'], -32600)
 
+    def test_batch_with_invalid_element(self):
+        @api.dispatcher.add_method
+        def upper(request, name):
+            return name.upper()
+
+        response = self.client.post('', json.dumps([
+            {"jsonrpc": "2.0", "method": "upper", "params": ["a"], "id": 1},
+            1,
+        ]), content_type='application/json')
+        data = json.loads(response.content.decode('utf8'))
+        self.assertEqual(data[0]["result"], "A")
+        self.assertEqual(data[1]["error"]["code"], -32600)
+
     def test_notification_has_empty_body(self):
         # Used to send the body "None" (not JSON).
         for body in ('{"jsonrpc": "2.0", "method": "dummy"}',
