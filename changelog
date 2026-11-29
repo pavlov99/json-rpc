@@ -7,7 +7,8 @@
 	* FIX: JSON-RPC 2.0 request and response ids accept fractional numbers
 	(e.g. 1.5) and reject true/false, as the specification requires. A
 	request with a boolean id now gets an Invalid Request error instead
-	of being executed.
+	of being executed. Non-finite ids (NaN, Infinity) are rejected as
+	well, so the response is always valid JSON.
 
 2023-06-11  Kirill Pavlov <k@p99.io>
 
