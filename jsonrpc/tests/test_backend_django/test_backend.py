@@ -14,6 +14,12 @@ except ImportError:
 
 from ...backend.django import JSONRPCAPI, api
 import json
+import sys
+
+if sys.version_info < (3, 3):
+    from mock import patch
+else:
+    from unittest.mock import patch
 
 
 class TestDjangoBackend(TestCase):
@@ -80,6 +86,34 @@ class TestDjangoBackend(TestCase):
         data = json.loads(response.content.decode('utf8'))
         self.assertEqual(data["error"]["code"], -32603)
         self.assertEqual(data["id"], "0")
+
+    def test_resource_map_escapes_html(self):
+        @api.dispatcher.add_method
+        def xss(request):
+            """ <script>alert(1)</script> & co"""
+
+        data = self.client.get('/map').content.decode('utf8')
+        self.assertNotIn("<script>", data)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt; &amp; co", data)
+
+    def test_invalid_utf8_is_parse_error(self):
+        # Used to raise UnicodeDecodeError, i.e. HTTP 500.
+        response = self.client.post(
+            '', b'\xff\xfe', content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode('utf8'))
+        self.assertEqual(data['error']['code'], -32700)
+
+    def test_invalid_request_is_parsed_once(self):
+        from ...jsonrpc import JSONRPCRequest
+        with patch.object(JSONRPCRequest, 'from_data',
+                          wraps=JSONRPCRequest.from_data) as from_data:
+            response = self.client.post(
+                '', '{"jsonrpc": "2.0", "method": 1, "id": 1}',
+                content_type='application/json')
+        self.assertEqual(from_data.call_count, 1)
+        data = json.loads(response.content.decode('utf8'))
+        self.assertEqual(data['error']['code'], -32600)
 
     def test_method_not_allowed(self):
         response = self.client.get(

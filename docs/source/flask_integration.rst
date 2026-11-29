@@ -65,3 +65,11 @@ Make requests to api
 --------------------
 
 To use api, send `POST` request to api address. Make sure your message has correct format.
+
+Requests must have ``Content-Type: application/json`` (``application/json-rpc`` and ``application/jsonrequest`` are accepted too). Other requests get HTTP 415 Unsupported Media Type. This also stops browsers from calling the API from other sites without a CORS preflight. Most HTTP clients set the header for you, e.g. ``requests.post(url, json=payload)``.
+
+To accept any Content-Type (the behavior before 1.15.2), create the api with ``check_content_type=False``:
+
+.. code-block:: python
+
+   api = JSONRPCAPI(check_content_type=False)

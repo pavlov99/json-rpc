@@ -1,5 +1,8 @@
 """ Test utility functionality."""
-from ..utils import JSONSerializable, DatetimeDecimalEncoder, is_invalid_params
+from ..utils import (
+    JSONSerializable, DatetimeDecimalEncoder, is_invalid_params,
+    render_method_map,
+)
 
 import datetime
 import functools
@@ -190,3 +193,18 @@ class TestIsInvalidParamsCallables(unittest.TestCase):
     def test_builtin_is_invalid_params(self):
         # TypeError from C code is about the arguments it received.
         self.assertTrue(is_invalid_params(len, [1]))
+
+
+class TestRenderMethodMap(unittest.TestCase):
+
+    def test_escapes_names_and_docstrings(self):
+        def method():
+            """ <b>bold</b> & "quoted" """
+
+        html = render_method_map({"<i>name</i>": method, "nodoc": lambda: 0})
+        self.assertTrue(html.startswith("<h1>JSON-RPC map</h1><pre>"))
+        self.assertNotIn("<b>", html)
+        self.assertNotIn("<i>", html)
+        self.assertIn("&lt;i&gt;name&lt;/i&gt;:", html)
+        self.assertIn("&lt;b&gt;bold&lt;/b&gt; &amp; &quot;quoted&quot;", html)
+        self.assertIn("nodoc: None", html)

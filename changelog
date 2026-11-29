@@ -1,5 +1,21 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* FIX: the /map view of the Django and Flask backends HTML-escapes
+	method names and docstrings (#140).
+	* FIX: the Flask backend enforces check_content_type (default True):
+	requests without an application/json Content-Type (also
+	application/json-rpc, application/jsonrequest) get HTTP 415 instead
+	of being executed. BREAKING for clients that send text/plain or no
+	Content-Type: set the header, or create the api with
+	JSONRPCAPI(check_content_type=False) for the old behavior (#140).
+	* FIX: a request body that is not valid UTF-8 gets a Parse error
+	instead of raising (HTTP 500 in the Django backend); an empty body
+	with check_content_type=False no longer raises IndexError.
+	* REF: the backends parse each request once, using the new
+	JSONRPCResponseManager.parse_request; unused imports removed.
+
+2026-11-29  Kirill Pavlov <k@p99.io>
+
 	* REL: 1.15.1, bug fixes for spec compliance and error reporting.
 	Some responses change, see the entries below: JSON-RPC 1.0
 	responses always carry "result" and "error"; boolean ids get

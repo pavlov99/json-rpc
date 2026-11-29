@@ -1,21 +1,24 @@
 from __future__ import absolute_import
 
-import copy
 import json
 import logging
-import time
 from uuid import uuid4
 
 from flask import Blueprint, request, Response
 
-from ..exceptions import JSONRPCInvalidRequestException
-from ..jsonrpc import JSONRPCRequest
 from ..manager import JSONRPCResponseManager
-from ..utils import DatetimeDecimalEncoder
+from ..utils import DatetimeDecimalEncoder, render_method_map
 from ..dispatcher import Dispatcher
 
 
 logger = logging.getLogger(__name__)
+
+# Media types accepted when check_content_type is True.
+JSON_CONTENT_TYPES = (
+    "application/json",
+    "application/json-rpc",
+    "application/jsonrequest",
+)
 
 
 class JSONRPCAPI(object):
@@ -23,9 +26,17 @@ class JSONRPCAPI(object):
         """
 
         :param dispatcher: methods dispatcher
-        :param check_content_type: if True - content-type must be
-            "application/json"
+        :param check_content_type: if True (default), the request
+            Content-Type must be application/json (application/json-rpc and
+            application/jsonrequest are accepted too, with any charset);
+            other requests get HTTP 415. This also stops browsers from
+            sending cross-site requests without a CORS preflight. If False,
+            any Content-Type is accepted, and a form-encoded body is read as
+            the JSON request.
         :return:
+
+        .. versionchanged: 1.15.2
+          check_content_type is enforced; it used to be ignored.
 
         """
         self.dispatcher = dispatcher if dispatcher is not None \
@@ -44,13 +55,16 @@ class JSONRPCAPI(object):
         return self.jsonrpc
 
     def jsonrpc(self):
-        request_str = self._get_request_str()
-        try:
-            jsonrpc_request = JSONRPCRequest.from_json(request_str)
-        except (TypeError, ValueError, JSONRPCInvalidRequestException):
-            response = JSONRPCResponseManager.handle(
-                request_str, self.dispatcher)
-        else:
+        if self.check_content_type and \
+                request.mimetype not in JSON_CONTENT_TYPES:
+            return Response(
+                "Unsupported Media Type: Content-Type must be "
+                "application/json\n",
+                status=415, content_type="text/plain")
+
+        jsonrpc_request, response = JSONRPCResponseManager.parse_request(
+            self._get_request_str())
+        if jsonrpc_request is not None:
             response = JSONRPCResponseManager.handle_request(
                 jsonrpc_request, self.dispatcher)
 
@@ -66,15 +80,13 @@ class JSONRPCAPI(object):
         :return str:
 
         """
-        result = "<h1>JSON-RPC map</h1><pre>{0}</pre>".format("\n\n".join([
-            "{0}: {1}".format(fname, f.__doc__)
-            for fname, f in self.dispatcher.items()
-        ]))
-        return Response(result)
+        return Response(render_method_map(self.dispatcher))
 
     def _get_request_str(self):
-        if self.check_content_type or request.data:
+        if self.check_content_type or request.data or not request.form:
             return request.data
+        # check_content_type=False: a JSON body sent as form-encoded data is
+        # parsed by Flask as a single form key.
         return list(request.form.keys())[0]
 
     @staticmethod
