@@ -1,3 +1,4 @@
+import json
 import sys
 
 from ..dispatcher import Dispatcher
@@ -99,6 +100,20 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         self.assertTrue(isinstance(response, JSONRPC20Response))
         self.assertEqual(response.error["code"], -32600)
         self.assertEqual(response._id, None)
+
+    def test_non_finite_id_is_invalid_request(self):
+        # The response must stay valid JSON: {"id": NaN} is not.
+        for literal in ("NaN", "Infinity", "-Infinity"):
+            req = '{"jsonrpc": "2.0", "method": "add", "params": [[1, 2]], ' \
+                  '"id": %s}' % literal
+            response = JSONRPCResponseManager.handle(req, self.dispatcher)
+            self.assertEqual(response.error["code"], -32600)
+            self.assertEqual(response._id, None)
+            json.loads(response.json, parse_constant=self._reject_constant)
+
+    @staticmethod
+    def _reject_constant(name):
+        raise ValueError("invalid JSON constant %s" % name)
 
     def test_method_not_found(self):
         request = JSONRPC20Request("does_not_exist", [[]], _id=0)

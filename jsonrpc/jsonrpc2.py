@@ -1,5 +1,6 @@
 from . import six
 import json
+import math
 
 from .exceptions import JSONRPCError, JSONRPCInvalidRequestException
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse
@@ -10,7 +11,10 @@ def _validate_id(value):
 
     The specification allows a String, Number, or Null. bool is rejected
     explicitly because it is a subclass of int in Python, while JSON true and
-    false are not Numbers.
+    false are not Numbers. NaN and Infinity are rejected too: json.loads
+    accepts them, but they are not JSON Numbers, would serialize to invalid
+    JSON, and NaN never compares equal to itself, so a client could not match
+    the response to its request.
 
     """
     if value is None:
@@ -18,6 +22,9 @@ def _validate_id(value):
 
     if isinstance(value, bool) or not isinstance(
             value, six.string_types + six.integer_types + (float,)):
+        raise ValueError("id should be string, number or null")
+
+    if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
         raise ValueError("id should be string, number or null")
 
 
