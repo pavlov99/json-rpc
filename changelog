@@ -1,5 +1,14 @@
 2026-11-29  Kirill Pavlov <k@p99.io>
 
+	* REL: 1.15.2, bug fixes for batches, JSON-RPC 1.0 notifications and
+	the Django/Flask backends, see the entries below. BREAKING for
+	Flask clients that send text/plain or no Content-Type: they now get
+	HTTP 415 (use JSONRPCAPI(check_content_type=False) for the old
+	behavior). Batches with invalid elements now return an array of
+	responses, as the specification requires.
+
+2026-11-29  Kirill Pavlov <k@p99.io>
+
 	* FIX: setting an invalid error on a response (wrong code or message
 	type, missing message, unknown keys) raises without changing the
 	response. Before, the invalid error was stored first, leaving a

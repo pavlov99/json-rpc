@@ -49,9 +49,9 @@ library itself has zero runtime dependencies.
 
 Fix these with a regression test each. Spec: https://www.jsonrpc.org/specification
 
-1. **Batch with one invalid element** (`[{valid}, 1]`) returns a single `Invalid Request`;
-   spec requires one error per invalid element and valid calls still executed.
-   Cause: `JSONRPC20Request.from_data` raises on the first bad element.
+1. ~~**Batch with one invalid element** (`[{valid}, 1]`) returns a single `Invalid Request`;
+   spec requires one error per invalid element and valid calls still executed.~~ Fixed in
+   #179 (per-element parsing; `JSONRPC20BatchRequest.invalid_responses`).
 2. ~~**`TypeError` inside a method is misreported as Invalid params** for bound methods
    (`utils.is_invalid_params` returns True whenever `not inspect.isfunction(func)`) and for
    `*args, **kwargs` functions (issue #47). Correct approach:
@@ -78,10 +78,11 @@ Fix these with a regression test each. Spec: https://www.jsonrpc.org/specificati
    (`jsonrpc1.py`, `jsonrpc2.py`).~~ Fixed in #162.
 10. Notifications swallow errors silently with no hook (#124); no hook to map exceptions to
     transport status, e.g. HTTP 401 (#118).
-11. Backends: JSON parsed twice per request; `response.serialize` monkeypatched per instance;
-    Django injects `HttpRequest` into params (forces a `request` arg on every method — the
-    newer `context_arg` is the better mechanism); Flask `check_content_type` never checks
-    the content type; `/map` view renders docstrings without HTML escaping; unused `time` import.
+11. Backends: `response.serialize` monkeypatched per instance; Django injects `HttpRequest`
+    into params (forces a `request` arg on every method; replaced by `current_call()`, #170)
+    and has no content-type check. Fixed in #169/#178: double parsing, Flask
+    `check_content_type` (415), `/map` escaping, unused imports, Django `None` body for
+    notifications, Django `[]` params → `{}`.
 12. ~~`jsonrpc.py` and `jsonrpc2.py` begin with a UTF-8 BOM.~~ Fixed in #158.
 13. Packaging: `setup.py` imports the package to read the version; moves to `pyproject.toml`
     in 2.0 (#141). (Already done: `python_requires`, classifiers, release tags, and
