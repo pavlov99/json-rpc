@@ -1,3 +1,6 @@
+# Interpreter used by the targets below; override with e.g. `make test PYTHON=.venv/bin/python`.
+PYTHON ?= python3
+
 .PHONY: help
 # target: help - Display callable targets
 help:
@@ -6,7 +9,7 @@ help:
 .PHONY: test
 # target: test - Run tests with the current interpreter (pip install pytest django flask)
 test:
-	DJANGO_SETTINGS_MODULE=jsonrpc.tests.test_backend_django.settings python -m pytest -q
+	DJANGO_SETTINGS_MODULE=jsonrpc.tests.test_backend_django.settings $(PYTHON) -m pytest -q
 
 .PHONY: clean
 # target: clean - Display callable targets
@@ -18,9 +21,12 @@ clean:
 .PHONY: upload
 # target: upload - Build sdist and wheel and upload them to PyPI (pip install build twine)
 upload: clean
-	python -m build
-	python -m twine check --strict dist/*
-	python -m twine upload dist/*
+	@$(PYTHON) -c "import build, twine" 2>/dev/null || { \
+		echo "build and twine are required: $(PYTHON) -m pip install build twine"; \
+		exit 1; }
+	$(PYTHON) -m build
+	$(PYTHON) -m twine check --strict dist/*
+	$(PYTHON) -m twine upload dist/*
 
 .PHONY: serve
 # target: serve - server docs
