@@ -1,3 +1,10 @@
+2026-11-29  Kirill Pavlov <k@p99.io>
+
+	* FIX: JSON-RPC 1.0 responses always include both "result" and
+	"error", with the unused one set to null, as the 1.0 specification
+	requires (#113). Clients that detected errors by the presence of the
+	"error" key must check for a non-null value instead.
+
 2026-11-11  angary-iwancanse <296895251+angary-iwancanse@users.noreply.github.com>
 
 	* FIX: clear stale response result when setting an error
