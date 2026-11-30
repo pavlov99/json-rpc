@@ -12,6 +12,8 @@
 	(is_invalid_params remains), __future__ imports, collections and cgi
 	import fallbacks, and the unittest2/mock test shims. New mypy job
 	(#142).
+	* REF: code formatted with ruff format; ruff now also checks imports,
+	pyupgrade, bugbear and simplification rules (#142).
 	* REF: remove jsonrpc.PROJECT and jsonrpc.__project__ (both were the
 	string "jsonrpc"). jsonrpc.__version__ stays; jsonrpc.version stays
 	for now and is deprecated in the compatibility layer (#149).
