@@ -1,10 +1,8 @@
 from .manager import JSONRPCResponseManager
 from .dispatcher import Dispatcher
 
-__version = (1, 15, 2)
-
-__version__ = version = '.'.join(map(str, __version))
-__project__ = PROJECT = __name__
+# A string literal, so the build reads it without importing the package.
+__version__ = version = "2.0.0.dev0"
 
 dispatcher = Dispatcher()
 

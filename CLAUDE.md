@@ -84,9 +84,9 @@ Fix these with a regression test each. Spec: https://www.jsonrpc.org/specificati
     `check_content_type` (415), `/map` escaping, unused imports, Django `None` body for
     notifications, Django `[]` params → `{}`.
 12. ~~`jsonrpc.py` and `jsonrpc2.py` begin with a UTF-8 BOM.~~ Fixed in #158.
-13. Packaging: `setup.py` imports the package to read the version; moves to `pyproject.toml`
-    in 2.0 (#141). (Already done: `python_requires`, classifiers, release tags, and
-    `make upload` using `python -m build` + `twine`.)
+13. ~~Packaging: `setup.py` imports the package to read the version.~~ Fixed on master in #141:
+    `pyproject.toml` (setuptools backend), version as a string literal in `jsonrpc/__init__.py`
+    read via `attr`, no universal wheel. `1.x` keeps `setup.py`.
 
 ## Roadmap
 
