@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "json-rpc"
+dynamic = ["version"]
+description = "JSON-RPC transport implementation"
+readme = "README.rst"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+authors = [{ name = "Kirill Pavlov", email = "k@p99.io" }]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://github.com/pavlov99/json-rpc"
+Documentation = "https://json-rpc.readthedocs.io"
+Changelog = "https://github.com/pavlov99/json-rpc/blob/master/changelog"
+Issues = "https://github.com/pavlov99/json-rpc/issues"
+
+[tool.setuptools.dynamic]
+# Read without importing the package (the assignment is a string literal).
+version = { attr = "jsonrpc.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["jsonrpc*"]

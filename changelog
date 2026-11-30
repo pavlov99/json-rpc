@@ -1,3 +1,11 @@
+2026-11-30  Kirill Pavlov <k@p99.io>
+
+	* REF: 2.0 development starts on master (2.0.0.dev0). BREAKING:
+	requires Python >= 3.10; pip keeps older interpreters on 1.15.x,
+	which continues on the 1.x branch. Packaging moves to pyproject.toml
+	(setup.py, setup.cfg and MANIFEST.in removed); the wheel is no
+	longer universal (#141).
+
 2026-11-29  Kirill Pavlov <k@p99.io>
 
 	* REL: 1.15.2, bug fixes for batches, JSON-RPC 1.0 notifications and

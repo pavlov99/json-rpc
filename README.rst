@@ -30,7 +30,9 @@ json-rpc
 
 .. important::
 
-   **json-rpc 2.0 is being planned.** After more than a decade of stable releases, json-rpc is being modernized:
+   **This branch (master) is json-rpc 2.0, in development.** The released version is 1.15.x: see the `1.x branch <https://github.com/pavlov99/json-rpc/tree/1.x>`_ for its code and README.
+
+   After more than a decade of stable releases, json-rpc is being modernized:
 
    - **Python ≥ 3.10**, type hints, no vendored ``six``
    - **Native asyncio** support, sharing one protocol core with the sync server
@@ -41,11 +43,11 @@ json-rpc
    Existing code will keep working: ``JSONRPCResponseManager``, ``Dispatcher`` and the Django/Flask backends remain available through a compatibility layer.
    **1.15.x** remains the release line for Python 2.7 and Python 3 < 3.10 and will receive bug fixes.
 
-   Roadmap, progress and ways to help: `#155 Roadmap: json-rpc 2.0 modernization <https://github.com/pavlov99/json-rpc/issues/155>`_.
+   Design: `docs/design/v2.md <https://github.com/pavlov99/json-rpc/blob/master/docs/design/v2.md>`_. Roadmap, progress and ways to help: `#155 Roadmap: json-rpc 2.0 modernization <https://github.com/pavlov99/json-rpc/issues/155>`_.
    Feedback is very welcome.
 
 `JSON-RPC2.0 <http://www.jsonrpc.org/specification>`_ and `JSON-RPC1.0 <http://json-rpc.org/wiki/specification>`_ transport specification implementation.
-Supports Python 2.6+, Python 3.3+, PyPy. Has optional Django and Flask support. 200+ tests.
+Has optional Django and Flask support. 300+ tests.
 
 Features
 --------
@@ -54,9 +56,21 @@ This implementation does not have any transport functionality realization, only 
 Any client or server implementation is easy based on current code, but requires transport libraries, such as requests, gevent or zmq, see `examples <https://github.com/pavlov99/json-rpc/tree/master/examples>`_.
 
 - Vanilla Python, no dependencies.
-- 200+ tests for multiple edge cases.
+- 300+ tests for multiple edge cases.
 - Optional backend support for Django, Flask.
 - json-rpc 1.1 and 2.0 support.
+
+Python support
+--------------
+
+=================  ===========================================  ==============================
+Version            Python                                       Status
+=================  ===========================================  ==============================
+2.0 (``master``)   3.10+ (CPython, PyPy)                        in development
+1.15.x (``1.x``)   2.7, 3.6+ (tested on 2.7, 3.6–3.14, PyPy)    bug fixes only
+=================  ===========================================  ==============================
+
+pip reads each release's ``Requires-Python``, so older interpreters keep installing the latest 1.15.x release automatically.
 
 Install
 -------
