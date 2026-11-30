@@ -7,6 +7,11 @@
 	longer universal (#141).
 	* REF: CI on master tests CPython 3.10-3.14 and PyPy 3.10/3.11; 2.7
 	and 3.6-3.9 are tested on the 1.x branch. New ruff lint job (#143).
+	* REF: remove Python 2 support code: the vendored jsonrpc.six,
+	is_invalid_params_py2 and is_invalid_params_py3 in jsonrpc.utils
+	(is_invalid_params remains), __future__ imports, collections and cgi
+	import fallbacks, and the unittest2/mock test shims. New mypy job
+	(#142).
 	* REF: remove jsonrpc.PROJECT and jsonrpc.__project__ (both were the
 	string "jsonrpc"). jsonrpc.__version__ stays; jsonrpc.version stays
 	for now and is deprecated in the compatibility layer (#149).

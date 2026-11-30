@@ -1,21 +1,17 @@
+import unittest
+
 from ..manager import JSONRPCResponseManager
 
-import sys
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+def distance(a: float, b: float) -> float:
+    return (a ** 2 + b ** 2) ** 0.5
 
 
 class TestJSONRPCResponseManager(unittest.TestCase):
-    @unittest.skipIf(sys.version_info < (3, 5), "Test Py3.5+ functionality")
     def test_typeerror_with_annotations(self):
-        """If a function has Python3 annotations and is called with improper
-        arguments, make sure the framework doesn't fail with inspect.getargspec
+        """A method with annotations called with wrong arguments gets
+        Invalid params instead of an exception from the signature check.
         """
-        from .py35_utils import distance
-
         dispatcher = {
             "distance": distance,
         }

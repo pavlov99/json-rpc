@@ -1,32 +1,22 @@
 import json
-import sys
 
-if sys.version_info < (3, 3):
-    from mock import patch
-else:
-    from unittest.mock import patch
+from unittest.mock import patch
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+import unittest
 
-# Flask is supported only for python2 and python3.3+
-if sys.version_info < (3, 0) or sys.version_info >= (3, 3):
-    try:
-        from flask import Flask
-    except ImportError:
-        raise unittest.SkipTest('Flask not found for testing')
+try:
+    from flask import Flask
+except ImportError:
+    raise unittest.SkipTest('Flask not found for testing')
 
-    from ...backend.flask import JSONRPCAPI, api
-
-    @api.dispatcher.add_method
-    def dummy():
-        return ""
+from ...backend.flask import JSONRPCAPI, api
 
 
-@unittest.skipIf((3, 0) <= sys.version_info < (3, 3),
-                 'Flask does not support python 3.0 - 3.2')
+@api.dispatcher.add_method
+def dummy():
+    return ""
+
+
 class TestFlaskBackend(unittest.TestCase):
     REQUEST = json.dumps({
         "id": "0",

@@ -4,15 +4,11 @@ Tests in this file represent examples taken from JSON-RPC specification.
 http://www.jsonrpc.org/specification#examples
 
 """
-import sys
 import json
 
 from ..manager import JSONRPCResponseManager
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+import unittest
 
 
 def isjsonequal(json1, json2):

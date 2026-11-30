@@ -1,6 +1,5 @@
 import functools
 import json
-import sys
 
 from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager
@@ -13,15 +12,9 @@ from ..jsonrpc2 import (
 from ..jsonrpc1 import JSONRPC10Request, JSONRPC10Response
 from ..exceptions import JSONRPCDispatchException
 
-if sys.version_info < (3, 3):
-    from mock import MagicMock
-else:
-    from unittest.mock import MagicMock
+from unittest.mock import MagicMock
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+import unittest
 
 
 class TestJSONRPCResponseManager(unittest.TestCase):
@@ -453,8 +446,6 @@ class TestTypeErrorClassification(unittest.TestCase):
         self.assertEqual(self.call("partial", [1]), -32000)
         self.assertEqual(self.call("partial", [1, 2]), -32602)
 
-    @unittest.skipIf(sys.version_info < (3, 3),
-                     "Python 2 functools.wraps does not set __wrapped__")
     def test_decorated_function_uses_wrapped_signature(self):
         self.assertEqual(self.call("decorated", [1, 2]), -32000)
         self.assertEqual(self.call("decorated", [1]), -32602)

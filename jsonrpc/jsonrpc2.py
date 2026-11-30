@@ -1,4 +1,3 @@
-from . import six
 import json
 import logging
 import math
@@ -28,7 +27,7 @@ def _validate_id(value):
         return
 
     if isinstance(value, bool) or not isinstance(
-            value, six.string_types + six.integer_types + (float,)):
+            value, (str, int, float)):
         raise ValueError("id should be string, number or null")
 
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
@@ -98,7 +97,7 @@ class JSONRPC20Request(JSONRPCBaseRequest):
 
     @method.setter
     def method(self, value):
-        if not isinstance(value, six.string_types):
+        if not isinstance(value, str):
             raise ValueError("Method should be string")
 
         if value.startswith("rpc."):

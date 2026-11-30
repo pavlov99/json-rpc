@@ -1,5 +1,4 @@
 import json
-import sys
 
 from ..exceptions import JSONRPCInvalidRequestException
 from ..jsonrpc2 import (
@@ -9,10 +8,7 @@ from ..jsonrpc2 import (
     JSONRPC20BatchResponse,
 )
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+import unittest
 
 
 class TestJSONRPC20Request(unittest.TestCase):

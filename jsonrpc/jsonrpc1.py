@@ -1,5 +1,3 @@
-from . import six
-
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse
 from .exceptions import JSONRPCInvalidRequestException, JSONRPCError
 
@@ -42,7 +40,7 @@ class JSONRPC10Request(JSONRPCBaseRequest):
 
     @method.setter
     def method(self, value):
-        if not isinstance(value, six.string_types):
+        if not isinstance(value, str):
             raise ValueError("Method should be string")
 
         self._data["method"] = str(value)
