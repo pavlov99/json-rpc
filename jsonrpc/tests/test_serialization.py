@@ -6,21 +6,14 @@ always returns a valid JSON-RPC response for the request's id.
 """
 import datetime
 import json
-import sys
 
 from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager
 from ..utils import DatetimeDecimalEncoder
 
-if sys.version_info < (3, 3):
-    from mock import patch
-else:
-    from unittest.mock import patch
+from unittest.mock import patch
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+import unittest
 
 
 class Unserializable(object):

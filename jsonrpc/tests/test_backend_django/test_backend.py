@@ -1,5 +1,4 @@
 """ Test Django Backend."""
-from __future__ import absolute_import
 import os
 
 try:
@@ -14,12 +13,8 @@ except ImportError:
 
 from ...backend.django import JSONRPCAPI, api
 import json
-import sys
 
-if sys.version_info < (3, 3):
-    from mock import patch
-else:
-    from unittest.mock import patch
+from unittest.mock import patch
 
 
 class TestDjangoBackend(TestCase):

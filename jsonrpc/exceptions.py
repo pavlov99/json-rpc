@@ -1,5 +1,4 @@
 """ JSON-RPC Exceptions."""
-from . import six
 import json
 
 
@@ -47,7 +46,7 @@ class JSONRPCError(object):
         return self._data["code"]
 
     def __set_code(self, value):
-        if not isinstance(value, six.integer_types):
+        if not isinstance(value, int):
             raise ValueError("Error code should be integer")
 
         self._data["code"] = value
@@ -58,7 +57,7 @@ class JSONRPCError(object):
         return self._data["message"]
 
     def __set_message(self, value):
-        if not isinstance(value, six.string_types):
+        if not isinstance(value, str):
             raise ValueError("Error message should be string")
 
         self._data["message"] = value

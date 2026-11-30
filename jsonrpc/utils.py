@@ -1,26 +1,18 @@
 """ Utility functions for package."""
-from abc import ABCMeta, abstractmethod
+from abc import ABC, abstractmethod
 import datetime
 import decimal
-import functools
+import html
 import inspect
 import json
-import sys
-
-from . import six
-
-try:
-    from html import escape as _escape  # Python 3
-except ImportError:
-    from cgi import escape as _escape  # Python 2
 
 
 def html_escape(s):
     """ Escape &, <, > and quotes for use in HTML."""
-    return _escape(s, quote=True)
+    return html.escape(s, quote=True)
 
 
-class JSONSerializable(six.with_metaclass(ABCMeta, object)):
+class JSONSerializable(ABC):
 
     """ Common functionality for json serializable objects."""
 
@@ -81,74 +73,30 @@ def render_method_map(dispatcher):
     ]))
 
 
-def is_invalid_params_py2(func, *args, **kwargs):
-    """ Check, whether function 'func' accepts parameters 'args', 'kwargs'.
+def is_invalid_params(func, *args, **kwargs):
+    """ Check, whether TypeError from func(*args, **kwargs) is due to params.
 
-    NOTE: Method is called after funct(*args, **kwargs) generated TypeError,
-    it is aimed to destinguish TypeError because of invalid parameters from
-    TypeError from inside the function.
+    Called after func(*args, **kwargs) raised TypeError. Returns True if the
+    parameters do not match the signature of func (the client sent invalid
+    params), False if they do (the TypeError was raised inside func).
 
-    .. versionadded: 1.9.0
-
-    .. versionchanged: 1.15.1
-      Support bound methods, callable objects, ``functools.partial`` and
-      functions with ``*args`` / ``**kwargs``. Decorated functions are
-      checked against the wrapper's signature: Python 2 ``functools.wraps``
-      does not record the wrapped function.
-
-    """
-    if isinstance(func, functools.partial):
-        keywords = dict(func.keywords or {})
-        keywords.update(kwargs)
-        return is_invalid_params_py2(
-            func.func, *(func.args + args), **keywords)
-
-    if not inspect.isfunction(func) and not inspect.ismethod(func) and \
-            not inspect.isclass(func) and hasattr(func, "__call__"):
-        # Callable object: inspect its __call__ method.
-        func = func.__call__
-
-    if inspect.ismethod(func) and func.__self__ is not None:
-        # Bound method: getargspec includes the bound first argument (self).
-        args = (func.__self__,) + args
-        func = func.__func__
-
-    try:
-        funcargs, varargs, varkwargs, defaults = inspect.getargspec(func)
-    except TypeError:
-        # Not a Python function (e.g. a class): cannot inspect.
-        return True
-
-    unexpected = set(kwargs.keys()) - set(funcargs)
-    if unexpected and varkwargs is None:
-        return True
-
-    params = [funcarg for funcarg in funcargs if funcarg not in kwargs]
-    funcargs_required = funcargs[:-len(defaults)] \
-        if defaults is not None \
-        else funcargs
-    params_required = [
-        funcarg for funcarg in funcargs_required
-        if funcarg not in kwargs
-    ]
-
-    too_many = varargs is None and len(args) > len(params)
-    return len(args) < len(params_required) or too_many
-
-
-def is_invalid_params_py3(func, *args, **kwargs):
-    """ Check, whether function 'func' accepts parameters 'args', 'kwargs'.
-
-    Binds the parameters to the signature of 'func' the same way a call does,
-    so bound methods, callable objects, ``functools.partial`` and functions
-    with ``*args`` / ``**kwargs`` are handled correctly.
-
-    .. versionadded: 1.11.2
+    Binds the parameters to the signature of func the same way a call
+    does, so bound methods, callable objects, ``functools.partial`` and
+    functions with ``*args`` / ``**kwargs`` are handled correctly. Builtins
+    (implemented in C) are treated as invalid params: their TypeErrors are
+    about the arguments they received.
 
     .. versionchanged: 1.15.1
       Use ``inspect.Signature.bind`` instead of counting parameters.
 
+    .. versionchanged: 2.0
+      Python 2 path (``is_invalid_params_py2``) and ``is_invalid_params_py3``
+      removed.
+
     """
+    if inspect.isbuiltin(func):
+        return True
+
     try:
         signature = inspect.signature(func)
     except (TypeError, ValueError):
@@ -161,23 +109,3 @@ def is_invalid_params_py3(func, *args, **kwargs):
         return True
 
     return False
-
-
-def is_invalid_params(func, *args, **kwargs):
-    """ Check, whether TypeError from func(*args, **kwargs) is due to params.
-
-    Called after func(*args, **kwargs) raised TypeError. Returns True if the
-    parameters do not match the signature of func (the client sent invalid
-    params), False if they do (the TypeError was raised inside func).
-
-    Builtins (implemented in C) are treated as invalid params: their
-    TypeErrors are about the arguments they received.
-
-    """
-    if inspect.isbuiltin(func):
-        return True
-
-    if sys.version_info >= (3, 3):
-        return is_invalid_params_py3(func, *args, **kwargs)
-    else:
-        return is_invalid_params_py2(func, *args, **kwargs)

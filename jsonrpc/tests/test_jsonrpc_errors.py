@@ -1,5 +1,4 @@
 import json
-import sys
 
 from ..exceptions import (
     JSONRPCError,
@@ -12,10 +11,7 @@ from ..exceptions import (
     JSONRPCDispatchException,
 )
 
-if sys.version_info < (2, 7):
-    import unittest2 as unittest
-else:
-    import unittest
+import unittest
 
 
 class TestJSONRPCError(unittest.TestCase):
