@@ -41,3 +41,13 @@ version = { attr = "jsonrpc.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["jsonrpc*"]
+
+[tool.ruff]
+target-version = "py310"
+# The vendored six.py is removed in #142.
+extend-exclude = ["jsonrpc/six.py"]
+
+[tool.ruff.lint]
+# Start with errors only (syntax, undefined names, unused imports, ...);
+# more rules follow once the Python 2 code is gone (#142).
+select = ["E4", "E7", "E9", "F"]
