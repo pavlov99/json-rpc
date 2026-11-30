@@ -12,7 +12,7 @@ try:
 except ImportError:
     import unittest
 
-    raise unittest.SkipTest("Django not found for testing")
+    raise unittest.SkipTest("Django not found for testing") from None
 
 import json
 from unittest.mock import patch

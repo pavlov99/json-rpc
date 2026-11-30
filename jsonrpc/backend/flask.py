@@ -83,7 +83,7 @@ class JSONRPCAPI:
             return request.data
         # check_content_type=False: a JSON body sent as form-encoded data is
         # parsed by Flask as a single form key.
-        return list(request.form.keys())[0]
+        return next(iter(request.form))
 
     @staticmethod
     def _serialize(s):

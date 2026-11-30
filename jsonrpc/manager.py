@@ -1,7 +1,9 @@
 import copy
 import json
 import logging
+from typing import ClassVar
 
+from .base import JSONRPCBaseResponse
 from .exceptions import (
     JSONRPCDispatchException,
     JSONRPCInvalidParams,
@@ -37,7 +39,7 @@ class JSONRPCResponseManager:
 
     """
 
-    RESPONSE_CLASS_MAP = {
+    RESPONSE_CLASS_MAP: ClassVar[dict[str, type[JSONRPCBaseResponse]]] = {
         "1.0": JSONRPC10Response,
         "2.0": JSONRPC20Response,
     }
@@ -131,6 +133,20 @@ class JSONRPCResponseManager:
         return responses
 
     @classmethod
+    def _make_response(cls, request, **kwargs):
+        """Response to request, or None for a notification."""
+        if request.is_notification:
+            # No response is sent, so none is built: a JSON-RPC 1.0 response
+            # can't have a null id (#176).
+            return None
+
+        response = cls.RESPONSE_CLASS_MAP[request.JSONRPC_VERSION](
+            _id=request._id, **kwargs
+        )
+        response.request = request
+        return response
+
+    @classmethod
     def _get_responses(cls, requests, dispatcher, context=None):
         """Response to each single JSON-RPC Request.
 
@@ -141,24 +157,13 @@ class JSONRPCResponseManager:
 
         """
         for request in requests:
-
-            def make_response(**kwargs):
-                if request.is_notification:
-                    # No response is sent, so none is built: a JSON-RPC 1.0
-                    # response can't have a null id (#176).
-                    return None
-
-                response = cls.RESPONSE_CLASS_MAP[request.JSONRPC_VERSION](
-                    _id=request._id, **kwargs
-                )
-                response.request = request
-                return response
-
             output = None
             try:
                 method = dispatcher[request.method]
             except KeyError:
-                output = make_response(error=JSONRPCMethodNotFound()._data)
+                output = cls._make_response(
+                    request, error=JSONRPCMethodNotFound()._data
+                )
             else:
                 # Copy, so that neither the request params nor the caller's
                 # context dict are modified, and each call in a batch gets
@@ -175,7 +180,7 @@ class JSONRPCResponseManager:
                             kwargs[context_arg] = call_context
                     result = method(*request.args, **kwargs)
                 except JSONRPCDispatchException as e:
-                    output = make_response(error=e.error._data)
+                    output = cls._make_response(request, error=e.error._data)
                 except Exception as e:
                     data = {
                         "type": e.__class__.__name__,
@@ -190,15 +195,15 @@ class JSONRPCResponseManager:
                     if isinstance(e, TypeError) and is_invalid_params(
                         method, *request.args, **kwargs
                     ):
-                        output = make_response(
-                            error=JSONRPCInvalidParams(data=data)._data
+                        output = cls._make_response(
+                            request, error=JSONRPCInvalidParams(data=data)._data
                         )
                     else:
-                        output = make_response(
-                            error=JSONRPCServerError(data=data)._data
+                        output = cls._make_response(
+                            request, error=JSONRPCServerError(data=data)._data
                         )
                 else:
-                    output = make_response(result=result)
+                    output = cls._make_response(request, result=result)
             finally:
                 if not request.is_notification:
                     yield output

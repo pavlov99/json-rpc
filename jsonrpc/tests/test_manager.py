@@ -141,7 +141,7 @@ class TestJSONRPCResponseManager(unittest.TestCase):
 
     def test_rpc10_notification_errors_are_not_returned(self):
         for method in ("does_not_exist", "error", "type_error", "multiply"):
-            req = '{"method": "%s", "params": [], "id": null}' % method
+            req = f'{{"method": "{method}", "params": [], "id": null}}'
             self.assertIsNone(
                 JSONRPCResponseManager.handle(req, self.dispatcher), method
             )
@@ -200,7 +200,7 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         for literal in ("NaN", "Infinity", "-Infinity"):
             req = (
                 '{"jsonrpc": "2.0", "method": "add", "params": [[1, 2]], '
-                '"id": %s}' % literal
+                f'"id": {literal}}}'
             )
             response = JSONRPCResponseManager.handle(req, self.dispatcher)
             self.assertEqual(response.error["code"], -32600)
@@ -209,7 +209,7 @@ class TestJSONRPCResponseManager(unittest.TestCase):
 
     @staticmethod
     def _reject_constant(name):
-        raise ValueError("invalid JSON constant %s" % name)
+        raise ValueError(f"invalid JSON constant {name}")
 
     def test_method_not_found(self):
         request = JSONRPC20Request("does_not_exist", [[]], _id=0)
