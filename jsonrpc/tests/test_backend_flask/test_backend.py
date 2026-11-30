@@ -5,7 +5,7 @@ from unittest.mock import patch
 try:
     from flask import Flask
 except ImportError:
-    raise unittest.SkipTest("Flask not found for testing")
+    raise unittest.SkipTest("Flask not found for testing") from None
 
 from ...backend.flask import JSONRPCAPI, api
 

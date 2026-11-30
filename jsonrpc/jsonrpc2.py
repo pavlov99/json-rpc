@@ -70,8 +70,8 @@ class JSONRPC20Request(JSONRPCBaseRequest):
     """
 
     JSONRPC_VERSION = "2.0"
-    REQUIRED_FIELDS = set(["jsonrpc", "method"])
-    POSSIBLE_FIELDS = set(["jsonrpc", "method", "params", "id"])
+    REQUIRED_FIELDS = frozenset({"jsonrpc", "method"})
+    POSSIBLE_FIELDS = frozenset({"jsonrpc", "method", "params", "id"})
 
     @property
     def data(self):
@@ -186,7 +186,7 @@ class JSONRPC20Request(JSONRPCBaseRequest):
                 is_notification="id" not in d,
             )
         except ValueError as e:
-            raise JSONRPCInvalidRequestException(str(e))
+            raise JSONRPCInvalidRequestException(str(e)) from e
 
 
 class JSONRPC20BatchRequest:

@@ -65,10 +65,10 @@ def render_method_map(dispatcher):
     .. versionadded: 1.15.2
 
     """
-    return "<h1>JSON-RPC map</h1><pre>{0}</pre>".format(
+    return "<h1>JSON-RPC map</h1><pre>{}</pre>".format(
         "\n\n".join(
             [
-                "{0}: {1}".format(
+                "{}: {}".format(
                     html_escape(name),
                     html_escape("None" if method.__doc__ is None else method.__doc__),
                 )

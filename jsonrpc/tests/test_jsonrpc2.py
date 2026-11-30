@@ -583,7 +583,7 @@ class TestJSONRPC20Request(unittest.TestCase):
         # json.loads accepts these non-standard literals; they are not Numbers
         # and would be echoed back as invalid JSON.
         for literal in ("NaN", "Infinity", "-Infinity"):
-            str_json = '{"method": "add", "jsonrpc": "2.0", "id": %s}' % literal
+            str_json = f'{{"method": "add", "jsonrpc": "2.0", "id": {literal}}}'
             with self.assertRaises(JSONRPCInvalidRequestException):
                 JSONRPC20Request.from_json(str_json)
 

@@ -65,15 +65,13 @@ class JSONRPCBaseResponse(JSONSerializable):
     def __init__(self, **kwargs):
         self.data = dict()
 
-        try:
+        # Not try/except KeyError: that would also hide a KeyError raised
+        # inside the setters.
+        if "result" in kwargs:
             self.result = kwargs["result"]
-        except KeyError:
-            pass
 
-        try:
+        if "error" in kwargs:
             self.error = kwargs["error"]
-        except KeyError:
-            pass
 
         self._id = kwargs.get("_id")
 
