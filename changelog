@@ -5,6 +5,8 @@
 	which continues on the 1.x branch. Packaging moves to pyproject.toml
 	(setup.py, setup.cfg and MANIFEST.in removed); the wheel is no
 	longer universal (#141).
+	* REF: CI on master tests CPython 3.10-3.14 and PyPy 3.10/3.11; 2.7
+	and 3.6-3.9 are tested on the 1.x branch. New ruff lint job (#143).
 	* REF: remove jsonrpc.PROJECT and jsonrpc.__project__ (both were the
 	string "jsonrpc"). jsonrpc.__version__ stays; jsonrpc.version stays
 	for now and is deprecated in the compatibility layer (#149).
