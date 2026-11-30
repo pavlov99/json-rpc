@@ -5,45 +5,42 @@ try:
 except ImportError:
     from django.urls import re_path as url  # Django >=4.0
 
-from django.conf import settings
-from django.http import HttpResponse, HttpResponseNotAllowed
 import json
 import logging
 
+from django.conf import settings
+from django.http import HttpResponse, HttpResponseNotAllowed
+
+from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager
 from ..utils import DatetimeDecimalEncoder, render_method_map
-from ..dispatcher import Dispatcher
-
 
 logger = logging.getLogger(__name__)
 
 
 def response_serialize(obj):
-    """ Serializes response's data object to JSON. """
+    """Serializes response's data object to JSON."""
     return json.dumps(obj, cls=DatetimeDecimalEncoder)
 
 
-class JSONRPCAPI(object):
+class JSONRPCAPI:
     def __init__(self, dispatcher=None):
-        self.dispatcher = dispatcher if dispatcher is not None \
-            else Dispatcher()
+        self.dispatcher = dispatcher if dispatcher is not None else Dispatcher()
 
     @property
     def urls(self):
         urls = [
-            url(r'^$', self.jsonrpc, name='endpoint'),
+            url(r"^$", self.jsonrpc, name="endpoint"),
         ]
 
-        if getattr(settings, 'JSONRPC_MAP_VIEW_ENABLED', settings.DEBUG):
-            urls.append(
-                url(r'^map$', self.jsonrpc_map, name='map')
-            )
+        if getattr(settings, "JSONRPC_MAP_VIEW_ENABLED", settings.DEBUG):
+            urls.append(url(r"^map$", self.jsonrpc_map, name="map"))
 
         return urls
 
     @csrf_exempt
     def jsonrpc(self, request):
-        """ JSON-RPC 2.0 handler."""
+        """JSON-RPC 2.0 handler."""
 
         def inject_request(jsonrpc_request):
             if jsonrpc_request.params is None:
@@ -58,15 +55,15 @@ class JSONRPCAPI(object):
         if request.method != "POST":
             return HttpResponseNotAllowed(["POST"])
 
-        jsonrpc_request, response = JSONRPCResponseManager.parse_request(
-            request.body)
+        jsonrpc_request, response = JSONRPCResponseManager.parse_request(request.body)
         if jsonrpc_request is not None:
-            requests = getattr(jsonrpc_request, 'requests', [jsonrpc_request])
+            requests = getattr(jsonrpc_request, "requests", [jsonrpc_request])
             for jsonrpc_req in requests:
                 inject_request(jsonrpc_req)
 
             response = JSONRPCResponseManager.handle_request(
-                jsonrpc_request, self.dispatcher)
+                jsonrpc_request, self.dispatcher
+            )
 
         if response:
             response.serialize = response_serialize
@@ -77,7 +74,7 @@ class JSONRPCAPI(object):
         return HttpResponse(response, content_type="application/json")
 
     def jsonrpc_map(self, request):
-        """ Map of json-rpc available calls.
+        """Map of json-rpc available calls.
 
         :return str:
 

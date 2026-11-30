@@ -1,15 +1,15 @@
-""" Exmples of usage with tests.
+"""Exmples of usage with tests.
 
 Tests in this file represent examples taken from JSON-RPC specification.
 http://www.jsonrpc.org/specification#examples
 
 """
+
 import json
-
-from ..manager import JSONRPCResponseManager
-from ..jsonrpc2 import JSONRPC20Request, JSONRPC20BatchRequest
-
 import unittest
+
+from ..jsonrpc2 import JSONRPC20BatchRequest, JSONRPC20Request
+from ..manager import JSONRPCResponseManager
 
 
 def isjsonequal(json1, json2):
@@ -23,19 +23,17 @@ class TestJSONRPCExamples(unittest.TestCase):
         }
 
     def test_rpc_call_with_positional_parameters(self):
-        req = '{"jsonrpc": "2.0", "method": "subtract", "params": [42, 23], "id": 1}'  # noqa
+        req = '{"jsonrpc": "2.0", "method": "subtract", "params": [42, 23], "id": 1}'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "result": 19, "id": 1}'
-        ))
+        self.assertTrue(
+            isjsonequal(response.json, '{"jsonrpc": "2.0", "result": 19, "id": 1}')
+        )
 
-        req = '{"jsonrpc": "2.0", "method": "subtract", "params": [23, 42], "id": 2}'  # noqa
+        req = '{"jsonrpc": "2.0", "method": "subtract", "params": [23, 42], "id": 2}'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "result": -19, "id": 2}'
-        ))
+        self.assertTrue(
+            isjsonequal(response.json, '{"jsonrpc": "2.0", "result": -19, "id": 2}')
+        )
 
     def test_rpc_call_with_named_parameters(self):
         def subtract(minuend=None, subtrahend=None):
@@ -49,17 +47,18 @@ class TestJSONRPCExamples(unittest.TestCase):
 
         req = '{"jsonrpc": "2.0", "method": "subtract", "params": {"subtrahend": 23, "minuend": 42}, "id": 3}'  # noqa
         response = JSONRPCResponseManager.handle(req, dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "result": 19, "id": 3}'
-        ))
+        self.assertTrue(
+            isjsonequal(response.json, '{"jsonrpc": "2.0", "result": 19, "id": 3}')
+        )
 
         req = '{"jsonrpc": "2.0", "method": "subtract", "params": {"minuend": 42, "subtrahend": 23}, "id": 4}'  # noqa
         response = JSONRPCResponseManager.handle(req, dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "result": 19, "id": 4}',
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '{"jsonrpc": "2.0", "result": 19, "id": 4}',
+            )
+        )
 
     def test_notification(self):
         req = '{"jsonrpc": "2.0", "method": "update", "params": [1,2,3,4,5]}'
@@ -73,26 +72,32 @@ class TestJSONRPCExamples(unittest.TestCase):
     def test_rpc_call_of_non_existent_method(self):
         req = '{"jsonrpc": "2.0", "method": "foobar", "id": "1"}'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "error": {"code": -32601, "message": "Method not found"}, "id": "1"}'  # noqa
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '{"jsonrpc": "2.0", "error": {"code": -32601, "message": "Method not found"}, "id": "1"}',  # noqa
+            )
+        )
 
     def test_rpc_call_with_invalid_json(self):
         req = '{"jsonrpc": "2.0", "method": "foobar, "params": "bar", "baz]'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error"}, "id": null}'  # noqa
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '{"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error"}, "id": null}',  # noqa
+            )
+        )
 
     def test_rpc_call_with_invalid_request_object(self):
         req = '{"jsonrpc": "2.0", "method": 1, "params": "bar"}'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}'  # noqa
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}',  # noqa
+            )
+        )
 
     def test_rpc_call_batch_invalid_json(self):
         req = """[
@@ -100,30 +105,36 @@ class TestJSONRPCExamples(unittest.TestCase):
             {"jsonrpc": "2.0", "method"
         ]"""
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error"}, "id": null}'  # noqa
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '{"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error"}, "id": null}',  # noqa
+            )
+        )
 
     def test_rpc_call_with_an_empty_array(self):
-        req = '[]'
+        req = "[]"
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}'  # noqa
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}',  # noqa
+            )
+        )
 
     def test_rpc_call_with_rpc_call_with_an_invalid_batch_but_not_empty(self):
         # The spec returns an array with one error, not a single error (#137).
-        req = '[1]'
+        req = "[1]"
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isjsonequal(
-            response.json,
-            '[{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}]'  # noqa
-        ))
+        self.assertTrue(
+            isjsonequal(
+                response.json,
+                '[{"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}]',  # noqa
+            )
+        )
 
     def test_rpc_call_with_invalid_batch(self):
-        req = '[1,2,3]'
+        req = "[1,2,3]"
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
         self.assertEqual(
             json.loads(response.json),
@@ -134,7 +145,7 @@ class TestJSONRPCExamples(unittest.TestCase):
                 "message": "Invalid Request"}, "id": null},
                 {"jsonrpc": "2.0", "error": {"code": -32600,
                 "message": "Invalid Request"}, "id": null}
-            ]""")
+            ]"""),
         )
 
     def test_rpc_call_batch(self):
@@ -165,7 +176,7 @@ class TestJSONRPCExamples(unittest.TestCase):
                 {"jsonrpc": "2.0", "error": {"code": -32601,
                 "message": "Method not found"}, "id": "5"},
                 {"jsonrpc": "2.0", "result": ["hello", 5], "id": "9"}
-            ]""")
+            ]"""),
         )
 
     def test_rpc_call_batch_all_notifications(self):
@@ -177,16 +188,10 @@ class TestJSONRPCExamples(unittest.TestCase):
         self.assertEqual(response, None)
 
     def test_rpc_call_response_request(self):
-        req = '{"jsonrpc": "2.0", "method": "subtract", "params": [42, 23], "id": 1}'  # noqa
+        req = '{"jsonrpc": "2.0", "method": "subtract", "params": [42, 23], "id": 1}'
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isinstance(
-            response.request,
-            JSONRPC20Request
-        ))
-        self.assertTrue(isjsonequal(
-            response.request.json,
-            req
-        ))
+        self.assertTrue(isinstance(response.request, JSONRPC20Request))
+        self.assertTrue(isjsonequal(response.request.json, req))
 
     def test_rpc_call_response_request_batch(self):
         req = """[
@@ -199,11 +204,5 @@ class TestJSONRPCExamples(unittest.TestCase):
             {"jsonrpc": "2.0", "method": "get_data", "id": "9"}
         ]"""
         response = JSONRPCResponseManager.handle(req, self.dispatcher)
-        self.assertTrue(isinstance(
-            response.request,
-            JSONRPC20BatchRequest
-        ))
-        self.assertTrue(isjsonequal(
-            response.request.json,
-            req
-        ))
+        self.assertTrue(isinstance(response.request, JSONRPC20BatchRequest))
+        self.assertTrue(isjsonequal(response.request.json, req))

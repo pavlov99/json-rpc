@@ -1,4 +1,4 @@
-""" JSON-RPC wrappers for version 1.0 and 2.0.
+"""JSON-RPC wrappers for version 1.0 and 2.0.
 
 Objects diring init operation try to choose JSON-RPC 2.0 and in case of error
 JSON-RPC 1.0.
@@ -6,14 +6,14 @@ from_json methods could decide what format is it by presence of 'jsonrpc'
 attribute.
 
 """
-from .utils import JSONSerializable
+
 from .jsonrpc1 import JSONRPC10Request
 from .jsonrpc2 import JSONRPC20Request
+from .utils import JSONSerializable
 
 
 class JSONRPCRequest(JSONSerializable):
-
-    """ JSONRPC Request."""
+    """JSONRPC Request."""
 
     @classmethod
     def from_json(cls, json_str):

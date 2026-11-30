@@ -1,4 +1,5 @@
 import json
+import unittest
 
 from ..exceptions import JSONRPCInvalidRequestException
 from ..jsonrpc1 import (
@@ -6,12 +7,9 @@ from ..jsonrpc1 import (
     JSONRPC10Response,
 )
 
-import unittest
-
 
 class TestJSONRPC10Request(unittest.TestCase):
-
-    """ Test JSONRPC10Request functionality."""
+    """Test JSONRPC10Request functionality."""
 
     def setUp(self):
         self.request_params = {
@@ -21,7 +19,7 @@ class TestJSONRPC10Request(unittest.TestCase):
         }
 
     def test_correct_init(self):
-        """ Test object is created."""
+        """Test object is created."""
         JSONRPC10Request(**self.request_params)
 
     def test_validation_incorrect_no_parameters(self):
@@ -116,119 +114,158 @@ class TestJSONRPC10Request(unittest.TestCase):
     def test_data_method_1(self):
         r = JSONRPC10Request("add", [])
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_method_2(self):
         r = JSONRPC10Request(method="add", params=[])
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_params_1(self):
         r = JSONRPC10Request("add", params=[], _id=None)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_params_2(self):
         r = JSONRPC10Request("add", ())
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_params_3(self):
         r = JSONRPC10Request("add", (1, 2))
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [1, 2],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [1, 2],
+                "id": None,
+            },
+        )
 
     def test_data_id_1(self):
         r = JSONRPC10Request("add", [], _id="null")
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": "null",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": "null",
+            },
+        )
 
     def test_data_id_1_notification(self):
         r = JSONRPC10Request("add", [], _id="null", is_notification=True)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_id_2(self):
         r = JSONRPC10Request("add", [], _id=None)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_id_2_notification(self):
         r = JSONRPC10Request("add", [], _id=None, is_notification=True)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_id_3(self):
         r = JSONRPC10Request("add", [], _id="id")
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": "id",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": "id",
+            },
+        )
 
     def test_data_id_3_notification(self):
         r = JSONRPC10Request("add", [], _id="id", is_notification=True)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_id_4(self):
         r = JSONRPC10Request("add", [], _id=0)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": 0,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": 0,
+            },
+        )
 
     def test_data_id_4_notification(self):
         r = JSONRPC10Request("add", [], _id=0, is_notification=True)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_is_notification(self):
         r = JSONRPC10Request("add", [])
@@ -267,49 +304,59 @@ class TestJSONRPC10Request(unittest.TestCase):
             r.is_notification = False
 
     def test_from_json_invalid_request_method(self):
-        str_json = json.dumps({
-            "params": [1, 2],
-            "id": 0,
-        })
+        str_json = json.dumps(
+            {
+                "params": [1, 2],
+                "id": 0,
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC10Request.from_json(str_json)
 
     def test_from_json_invalid_request_params(self):
-        str_json = json.dumps({
-            "method": "add",
-            "id": 0,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "id": 0,
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC10Request.from_json(str_json)
 
     def test_from_json_invalid_request_id(self):
-        str_json = json.dumps({
-            "method": "add",
-            "params": [1, 2],
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "params": [1, 2],
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC10Request.from_json(str_json)
 
     def test_from_json_invalid_request_extra_data(self):
-        str_json = json.dumps({
-            "method": "add",
-            "params": [1, 2],
-            "id": 0,
-            "is_notification": True,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "params": [1, 2],
+                "id": 0,
+                "is_notification": True,
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC10Request.from_json(str_json)
 
     def test_from_json_request(self):
-        str_json = json.dumps({
-            "method": "add",
-            "params": [1, 2],
-            "id": 0,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "params": [1, 2],
+                "id": 0,
+            }
+        )
 
         request = JSONRPC10Request.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPC10Request))
@@ -319,11 +366,13 @@ class TestJSONRPC10Request(unittest.TestCase):
         self.assertFalse(request.is_notification)
 
     def test_from_json_request_notification(self):
-        str_json = json.dumps({
-            "method": "add",
-            "params": [1, 2],
-            "id": None,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "params": [1, 2],
+                "id": None,
+            }
+        )
 
         request = JSONRPC10Request.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPC10Request))
@@ -352,8 +401,7 @@ class TestJSONRPC10Request(unittest.TestCase):
 
 
 class TestJSONRPC10Response(unittest.TestCase):
-
-    """ Test JSONRPC10Response functionality."""
+    """Test JSONRPC10Response functionality."""
 
     def setUp(self):
         self.response_success_params = {
@@ -371,7 +419,7 @@ class TestJSONRPC10Response(unittest.TestCase):
         }
 
     def test_correct_init(self):
-        """ Test object is created."""
+        """Test object is created."""
         JSONRPC10Response(**self.response_success_params)
         JSONRPC10Response(**self.response_error_params)
 
@@ -414,8 +462,7 @@ class TestJSONRPC10Response(unittest.TestCase):
             response = JSONRPC10Response(result="ok", _id=1)
             with self.assertRaises((TypeError, ValueError)):
                 response.error = error
-            self.assertEqual(response.data,
-                             {"result": "ok", "error": None, "id": 1})
+            self.assertEqual(response.data, {"result": "ok", "error": None, "id": 1})
 
     def test_setting_empty_error_keeps_result(self):
         response = JSONRPC10Response(**self.response_success_params)
@@ -425,20 +472,26 @@ class TestJSONRPC10Response(unittest.TestCase):
     def test_data_success_has_null_error(self):
         # JSON-RPC 1.0: error must be null if there was no error (#113).
         r = JSONRPC10Response(result=1, _id=1)
-        self.assertEqual(json.loads(r.json), {
-            "result": 1,
-            "error": None,
-            "id": 1,
-        })
+        self.assertEqual(
+            json.loads(r.json),
+            {
+                "result": 1,
+                "error": None,
+                "id": 1,
+            },
+        )
 
     def test_data_error_has_null_result(self):
         # JSON-RPC 1.0: result must be null in case of an error (#113).
         r = JSONRPC10Response(error={"code": 1, "message": "error"}, _id=1)
-        self.assertEqual(json.loads(r.json), {
-            "result": None,
-            "error": {"code": 1, "message": "error"},
-            "id": 1,
-        })
+        self.assertEqual(
+            json.loads(r.json),
+            {
+                "result": None,
+                "error": {"code": 1, "message": "error"},
+                "id": 1,
+            },
+        )
 
     def _test_validation_incorrect_result_and_error(self):
         # @todo: remove
@@ -453,11 +506,14 @@ class TestJSONRPC10Response(unittest.TestCase):
     def test_data(self):
         r = JSONRPC10Response(result="", _id=0)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "result": "",
-            "error": None,
-            "id": 0,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "result": "",
+                "error": None,
+                "id": 0,
+            },
+        )
 
     def test_data_setter(self):
         response = JSONRPC10Response(**self.response_success_params)

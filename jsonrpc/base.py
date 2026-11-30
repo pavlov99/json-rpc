@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 def serializes(serialize, data):
-    """ Return True if serialize(data) succeeds."""
+    """Return True if serialize(data) succeeds."""
     try:
         serialize(data)
     except Exception:
@@ -16,11 +16,9 @@ def serializes(serialize, data):
 
 
 class JSONRPCBaseRequest(JSONSerializable):
+    """Base class for JSON-RPC 1.0 and JSON-RPC 2.0 requests."""
 
-    """ Base class for JSON-RPC 1.0 and JSON-RPC 2.0 requests."""
-
-    def __init__(self, method=None, params=None, _id=None,
-                 is_notification=None):
+    def __init__(self, method=None, params=None, _id=None, is_notification=None):
         self.data = dict()
         self.method = method
         self.params = params
@@ -40,7 +38,7 @@ class JSONRPCBaseRequest(JSONSerializable):
 
     @property
     def args(self):
-        """ Method position arguments.
+        """Method position arguments.
 
         :return tuple args: method position arguments.
 
@@ -49,7 +47,7 @@ class JSONRPCBaseRequest(JSONSerializable):
 
     @property
     def kwargs(self):
-        """ Method named arguments.
+        """Method named arguments.
 
         :return dict kwargs: method named arguments.
 
@@ -62,25 +60,24 @@ class JSONRPCBaseRequest(JSONSerializable):
 
 
 class JSONRPCBaseResponse(JSONSerializable):
-
-    """ Base class for JSON-RPC 1.0 and JSON-RPC 2.0 responses."""
+    """Base class for JSON-RPC 1.0 and JSON-RPC 2.0 responses."""
 
     def __init__(self, **kwargs):
         self.data = dict()
 
         try:
-            self.result = kwargs['result']
+            self.result = kwargs["result"]
         except KeyError:
             pass
 
         try:
-            self.error = kwargs['error']
+            self.error = kwargs["error"]
         except KeyError:
             pass
 
-        self._id = kwargs.get('_id')
+        self._id = kwargs.get("_id")
 
-        if 'result' not in kwargs and 'error' not in kwargs:
+        if "result" not in kwargs and "error" not in kwargs:
             raise ValueError("Either result or error should be used")
 
         self.request = None  # type: JSONRPCBaseRequest
@@ -98,7 +95,7 @@ class JSONRPCBaseResponse(JSONSerializable):
 
     @property
     def json(self):
-        """ Serialized response; always a valid JSON-RPC response.
+        """Serialized response; always a valid JSON-RPC response.
 
         If the response cannot be serialized (e.g. a method returned an
         object the serializer does not support), a fallback response for the
@@ -113,12 +110,14 @@ class JSONRPCBaseResponse(JSONSerializable):
         except Exception:
             logger.exception(
                 "Could not serialize JSON-RPC response (id=%r), "
-                "sending a fallback response", self._id)
+                "sending a fallback response",
+                self._id,
+            )
 
         return self.serialize(self.fallback_data(self.serialize))
 
     def fallback_data(self, serialize):
-        """ Data to send instead of self.data when it cannot be serialized.
+        """Data to send instead of self.data when it cannot be serialized.
 
         For an error built from an exception (data with "args"), the args are
         replaced by their repr(), keeping the error code, type and message.
@@ -137,8 +136,7 @@ class JSONRPCBaseResponse(JSONSerializable):
                 args = [repr(arg) for arg in args]
             else:
                 args = repr(args)
-            safe = dict(data, error=dict(
-                error, data=dict(error_data, args=args)))
+            safe = dict(data, error=dict(error, data=dict(error_data, args=args)))
             if serializes(serialize, safe):
                 return safe
 

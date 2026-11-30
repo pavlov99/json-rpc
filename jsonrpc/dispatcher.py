@@ -1,18 +1,18 @@
-""" Dispatcher is used to add methods (functions) to the server.
+"""Dispatcher is used to add methods (functions) to the server.
 
 For usage examples see :meth:`Dispatcher.add_method`
 
 """
+
 import functools
 from collections.abc import MutableMapping
 
 
 class Dispatcher(MutableMapping):
-
-    """ Dictionary like object which maps method_name to method."""
+    """Dictionary like object which maps method_name to method."""
 
     def __init__(self, prototype=None):
-        """ Build method dispatcher.
+        """Build method dispatcher.
 
         Parameters
         ----------
@@ -54,20 +54,20 @@ class Dispatcher(MutableMapping):
         return repr(self.method_map)
 
     def add_class(self, cls):
-        prefix = cls.__name__.lower() + '.'
+        prefix = cls.__name__.lower() + "."
         self.build_method_map(cls(), prefix)
 
     def add_object(self, obj):
-        prefix = obj.__class__.__name__.lower() + '.'
+        prefix = obj.__class__.__name__.lower() + "."
         self.build_method_map(obj, prefix)
 
-    def add_dict(self, dict, prefix=''):
+    def add_dict(self, dict, prefix=""):
         if prefix:
-            prefix += '.'
+            prefix += "."
         self.build_method_map(dict, prefix)
 
     def add_method(self, f=None, name=None, context_arg=None):
-        """ Add a method to the dispatcher.
+        """Add a method to the dispatcher.
 
         Parameters
         ----------
@@ -114,8 +114,9 @@ class Dispatcher(MutableMapping):
 
         """
         if (name or context_arg) and not f:
-            return functools.partial(self.add_method, name=name,
-                                     context_arg=context_arg)
+            return functools.partial(
+                self.add_method, name=name, context_arg=context_arg
+            )
 
         name = name or f.__name__
         self.method_map[name] = f
@@ -123,8 +124,8 @@ class Dispatcher(MutableMapping):
             self.context_arg_for_method[name] = context_arg
         return f
 
-    def build_method_map(self, prototype, prefix=''):
-        """ Add prototype methods to the dispatcher.
+    def build_method_map(self, prototype, prefix=""):
+        """Add prototype methods to the dispatcher.
 
         Parameters
         ----------
@@ -139,9 +140,11 @@ class Dispatcher(MutableMapping):
 
         """
         if not isinstance(prototype, dict):
-            prototype = dict((method, getattr(prototype, method))
-                             for method in dir(prototype)
-                             if not method.startswith('_'))
+            prototype = dict(
+                (method, getattr(prototype, method))
+                for method in dir(prototype)
+                if not method.startswith("_")
+            )
 
         for attr, method in prototype.items():
             if callable(method):

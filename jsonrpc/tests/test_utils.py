@@ -1,22 +1,22 @@
-""" Test utility functionality."""
+"""Test utility functionality."""
+
+import datetime
+import decimal
+import functools
+import json
+import unittest
+from unittest.mock import patch
+
 from ..utils import (
-    JSONSerializable, DatetimeDecimalEncoder, is_invalid_params,
+    DatetimeDecimalEncoder,
+    JSONSerializable,
+    is_invalid_params,
     render_method_map,
 )
 
-import datetime
-import functools
-import decimal
-import json
-
-from unittest.mock import patch
-
-import unittest
-
 
 class TestJSONSerializable(unittest.TestCase):
-
-    """ Test JSONSerializable functionality."""
+    """Test JSONSerializable functionality."""
 
     def setUp(self):
         class A(JSONSerializable):
@@ -33,21 +33,20 @@ class TestJSONSerializable(unittest.TestCase):
         self._class()
 
     def test_definse_serialize_deserialize(self):
-        """ Test classmethods of inherited class."""
+        """Test classmethods of inherited class."""
         self.assertEqual(self._class.serialize({}), "{}")
         self.assertEqual(self._class.deserialize("{}"), {})
 
     def test_from_json(self):
-        self.assertTrue(isinstance(self._class.from_json('{}'), self._class))
+        self.assertTrue(isinstance(self._class.from_json("{}"), self._class))
 
     def test_from_json_incorrect(self):
         with self.assertRaises(ValueError):
-            self._class.from_json('[]')
+            self._class.from_json("[]")
 
 
 class TestDatetimeDecimalEncoder(unittest.TestCase):
-
-    """ Test DatetimeDecimalEncoder functionality."""
+    """Test DatetimeDecimalEncoder functionality."""
 
     def test_date_encoder(self):
         obj = datetime.date.today()
@@ -57,7 +56,7 @@ class TestDatetimeDecimalEncoder(unittest.TestCase):
 
         self.assertEqual(
             json.dumps(obj, cls=DatetimeDecimalEncoder),
-            '"{0}"'.format(obj.isoformat()),
+            f'"{obj.isoformat()}"',
         )
 
     def test_datetime_encoder(self):
@@ -68,30 +67,29 @@ class TestDatetimeDecimalEncoder(unittest.TestCase):
 
         self.assertEqual(
             json.dumps(obj, cls=DatetimeDecimalEncoder),
-            '"{0}"'.format(obj.isoformat()),
+            f'"{obj.isoformat()}"',
         )
 
     def test_decimal_encoder(self):
-        obj = decimal.Decimal('0.1')
+        obj = decimal.Decimal("0.1")
 
         with self.assertRaises(TypeError):
             json.dumps(obj)
 
         result = json.dumps(obj, cls=DatetimeDecimalEncoder)
         self.assertTrue(isinstance(result, str))
-        self.assertEqual(float(result), float(0.1))
+        self.assertEqual(float(result), 0.1)
 
     def test_default(self):
         encoder = DatetimeDecimalEncoder()
-        with patch.object(json.JSONEncoder, 'default') as json_default:
+        with patch.object(json.JSONEncoder, "default") as json_default:
             encoder.default("")
 
         self.assertEqual(json_default.call_count, 1)
 
 
 class TestUtils(unittest.TestCase):
-
-    """ Test utils functions."""
+    """Test utils functions."""
 
     def test_is_invalid_params_builtin(self):
         self.assertTrue(is_invalid_params(sum, 0, 0))
@@ -115,11 +113,10 @@ class TestUtils(unittest.TestCase):
 
     def test_is_invalid_params_mixed(self):
         self.assertFalse(is_invalid_params(lambda a, b: None, 0, **{"b": 1}))
-        self.assertFalse(is_invalid_params(
-            lambda a, b, c=0: None, 0, **{"b": 1}))
+        self.assertFalse(is_invalid_params(lambda a, b, c=0: None, 0, **{"b": 1}))
 
 
-class Service(object):
+class Service:
     def method(self, a, b=0):
         pass
 
@@ -129,8 +126,7 @@ class Service(object):
 
 
 class TestIsInvalidParamsCallables(unittest.TestCase):
-
-    """ is_invalid_params for callables other than plain functions (#47)."""
+    """is_invalid_params for callables other than plain functions (#47)."""
 
     def test_bound_method(self):
         method = Service().method
@@ -164,7 +160,7 @@ class TestIsInvalidParamsCallables(unittest.TestCase):
         self.assertFalse(is_invalid_params(func, 1, 2, b=3))
 
     def test_callable_object_and_partial(self):
-        class Callable(object):
+        class Callable:
             def __call__(self, a):
                 pass
 
@@ -181,10 +177,9 @@ class TestIsInvalidParamsCallables(unittest.TestCase):
 
 
 class TestRenderMethodMap(unittest.TestCase):
-
     def test_escapes_names_and_docstrings(self):
         def method():
-            """ <b>bold</b> & "quoted" """
+            """<b>bold</b> & "quoted" """
 
         html = render_method_map({"<i>name</i>": method, "nodoc": lambda: 0})
         self.assertTrue(html.startswith("<h1>JSON-RPC map</h1><pre>"))

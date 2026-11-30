@@ -1,20 +1,20 @@
-""" Utility functions for package."""
-from abc import ABC, abstractmethod
+"""Utility functions for package."""
+
 import datetime
 import decimal
 import html
 import inspect
 import json
+from abc import ABC, abstractmethod
 
 
 def html_escape(s):
-    """ Escape &, <, > and quotes for use in HTML."""
+    """Escape &, <, > and quotes for use in HTML."""
     return html.escape(s, quote=True)
 
 
 class JSONSerializable(ABC):
-
-    """ Common functionality for json serializable objects."""
+    """Common functionality for json serializable objects."""
 
     serialize = staticmethod(json.dumps)
     deserialize = staticmethod(json.loads)
@@ -34,8 +34,7 @@ class JSONSerializable(ABC):
 
 
 class DatetimeDecimalEncoder(json.JSONEncoder):
-
-    """ Encoder for datetime and decimal serialization.
+    """Encoder for datetime and decimal serialization.
 
     Usage: json.dumps(object, cls=DatetimeDecimalEncoder)
     NOTE: _iterencode does not work
@@ -43,7 +42,7 @@ class DatetimeDecimalEncoder(json.JSONEncoder):
     """
 
     def default(self, o):
-        """ Encode JSON.
+        """Encode JSON.
 
         :return str: A JSON encoded string
 
@@ -58,7 +57,7 @@ class DatetimeDecimalEncoder(json.JSONEncoder):
 
 
 def render_method_map(dispatcher):
-    """ HTML page listing the dispatcher's methods and their docstrings.
+    """HTML page listing the dispatcher's methods and their docstrings.
 
     Used by the Django and Flask ``/map`` views. Method names and docstrings
     are HTML-escaped.
@@ -66,15 +65,21 @@ def render_method_map(dispatcher):
     .. versionadded: 1.15.2
 
     """
-    return "<h1>JSON-RPC map</h1><pre>{0}</pre>".format("\n\n".join([
-        "{0}: {1}".format(html_escape(name), html_escape(
-            "None" if method.__doc__ is None else method.__doc__))
-        for name, method in dispatcher.items()
-    ]))
+    return "<h1>JSON-RPC map</h1><pre>{0}</pre>".format(
+        "\n\n".join(
+            [
+                "{0}: {1}".format(
+                    html_escape(name),
+                    html_escape("None" if method.__doc__ is None else method.__doc__),
+                )
+                for name, method in dispatcher.items()
+            ]
+        )
+    )
 
 
 def is_invalid_params(func, *args, **kwargs):
-    """ Check, whether TypeError from func(*args, **kwargs) is due to params.
+    """Check, whether TypeError from func(*args, **kwargs) is due to params.
 
     Called after func(*args, **kwargs) raised TypeError. Returns True if the
     parameters do not match the signature of func (the client sent invalid

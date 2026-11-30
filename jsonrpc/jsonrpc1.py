@@ -1,10 +1,9 @@
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse
-from .exceptions import JSONRPCInvalidRequestException, JSONRPCError
+from .exceptions import JSONRPCError, JSONRPCInvalidRequestException
 
 
 class JSONRPC10Request(JSONRPCBaseRequest):
-
-    """ JSON-RPC 1.0 Request.
+    """JSON-RPC 1.0 Request.
 
     A remote method is invoked by sending a request to a remote service.
     The request is a single object serialized using json.
@@ -52,7 +51,7 @@ class JSONRPC10Request(JSONRPCBaseRequest):
     @params.setter
     def params(self, value):
         if not isinstance(value, (list, tuple)):
-            raise ValueError("Incorrect params {0}".format(value))
+            raise ValueError(f"Incorrect params {value}")
 
         self._data["params"] = list(value)
 
@@ -74,8 +73,10 @@ class JSONRPC10Request(JSONRPCBaseRequest):
             value = self._id is None
 
         if self._id is None and not value:
-            raise ValueError("Can not set attribute is_notification. " +
-                             "Request id should not be None")
+            raise ValueError(
+                "Can not set attribute is_notification. "
+                + "Request id should not be None"
+            )
 
         self._is_notification = value
 
@@ -90,9 +91,7 @@ class JSONRPC10Request(JSONRPCBaseRequest):
             raise ValueError("data should be dict")
 
         if cls.REQUIRED_FIELDS <= set(data.keys()) <= cls.POSSIBLE_FIELDS:
-            return cls(
-                method=data["method"], params=data["params"], _id=data["id"]
-            )
+            return cls(method=data["method"], params=data["params"], _id=data["id"])
         else:
             extra = set(data.keys()) - cls.POSSIBLE_FIELDS
             missed = cls.REQUIRED_FIELDS - set(data.keys())
@@ -101,12 +100,11 @@ class JSONRPC10Request(JSONRPCBaseRequest):
 
 
 class JSONRPC10Response(JSONRPCBaseResponse):
-
     JSONRPC_VERSION = "1.0"
 
     @property
     def data(self):
-        """ Response object; always has both result and error members.
+        """Response object; always has both result and error members.
 
         JSON-RPC 1.0 requires both: result must be null if there was an error
         and error must be null if there was no error.

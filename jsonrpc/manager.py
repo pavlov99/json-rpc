@@ -1,30 +1,30 @@
 import copy
 import json
 import logging
-from .utils import is_invalid_params
+
 from .exceptions import (
+    JSONRPCDispatchException,
     JSONRPCInvalidParams,
     JSONRPCInvalidRequest,
     JSONRPCInvalidRequestException,
     JSONRPCMethodNotFound,
     JSONRPCParseError,
     JSONRPCServerError,
-    JSONRPCDispatchException,
 )
+from .jsonrpc import JSONRPCRequest
 from .jsonrpc1 import JSONRPC10Response
 from .jsonrpc2 import (
     JSONRPC20BatchRequest,
     JSONRPC20BatchResponse,
     JSONRPC20Response,
 )
-from .jsonrpc import JSONRPCRequest
+from .utils import is_invalid_params
 
 logger = logging.getLogger(__name__)
 
 
-class JSONRPCResponseManager(object):
-
-    """ JSON-RPC response manager.
+class JSONRPCResponseManager:
+    """JSON-RPC response manager.
 
     Method brings syntactic sugar into library. Given dispatcher it handles
     request (both single and batch) and handles errors.
@@ -52,7 +52,7 @@ class JSONRPCResponseManager(object):
 
     @classmethod
     def parse_request(cls, request_str):
-        """ Parse a JSON-RPC request (single or batch) from str or bytes.
+        """Parse a JSON-RPC request (single or batch) from str or bytes.
 
         :return tuple (request, error): the parsed request and None, or None
             and a JSON-RPC 2.0 response with a Parse error (-32700) or
@@ -71,14 +71,13 @@ class JSONRPCResponseManager(object):
         try:
             request = JSONRPCRequest.from_data(data)
         except JSONRPCInvalidRequestException:
-            return None, JSONRPC20Response(
-                error=JSONRPCInvalidRequest()._data)
+            return None, JSONRPC20Response(error=JSONRPCInvalidRequest()._data)
 
         return request, None
 
     @classmethod
     def handle_request(cls, request, dispatcher, context=None):
-        """ Handle request data.
+        """Handle request data.
 
         At this moment request has correct jsonrpc format.
 
@@ -91,8 +90,11 @@ class JSONRPCResponseManager(object):
         if isinstance(request, JSONRPC20BatchRequest):
             responses = cls._get_batch_responses(request, dispatcher, context)
         else:
-            responses = [r for r in cls._get_responses(
-                [request], dispatcher, context) if r is not None]
+            responses = [
+                r
+                for r in cls._get_responses([request], dispatcher, context)
+                if r is not None
+            ]
 
         # notifications
         if not responses:
@@ -107,7 +109,7 @@ class JSONRPCResponseManager(object):
 
     @classmethod
     def _get_batch_responses(cls, batch, dispatcher, context=None):
-        """ Responses for a batch, in the order of its elements.
+        """Responses for a batch, in the order of its elements.
 
         Invalid elements (batch.invalid_responses) keep their position.
 
@@ -121,13 +123,16 @@ class JSONRPCResponseManager(object):
             if position in invalid:
                 responses.append(invalid[position])
                 continue
-            responses.extend(r for r in cls._get_responses(
-                [next(requests)], dispatcher, context) if r is not None)
+            responses.extend(
+                r
+                for r in cls._get_responses([next(requests)], dispatcher, context)
+                if r is not None
+            )
         return responses
 
     @classmethod
     def _get_responses(cls, requests, dispatcher, context=None):
-        """ Response to each single JSON-RPC Request.
+        """Response to each single JSON-RPC Request.
 
         :return iterator(JSONRPC20Response):
 
@@ -136,6 +141,7 @@ class JSONRPCResponseManager(object):
 
         """
         for request in requests:
+
             def make_response(**kwargs):
                 if request.is_notification:
                     # No response is sent, so none is built: a JSON-RPC 1.0
@@ -143,7 +149,8 @@ class JSONRPCResponseManager(object):
                     return None
 
                 response = cls.RESPONSE_CLASS_MAP[request.JSONRPC_VERSION](
-                    _id=request._id, **kwargs)
+                    _id=request._id, **kwargs
+                )
                 response.request = request
                 return response
 
@@ -160,7 +167,8 @@ class JSONRPCResponseManager(object):
                 try:
                     if context is not None:
                         context_arg = dispatcher.context_arg_for_method.get(
-                            request.method)
+                            request.method
+                        )
                         if context_arg:
                             call_context = copy.copy(context)
                             call_context["request"] = request
@@ -175,17 +183,20 @@ class JSONRPCResponseManager(object):
                         "message": str(e),
                     }
 
-                    logger.exception("API Exception: {0}".format(data))
+                    logger.exception(f"API Exception: {data}")
 
                     # Check the params the method was called with, including
                     # the context argument.
                     if isinstance(e, TypeError) and is_invalid_params(
-                            method, *request.args, **kwargs):
+                        method, *request.args, **kwargs
+                    ):
                         output = make_response(
-                            error=JSONRPCInvalidParams(data=data)._data)
+                            error=JSONRPCInvalidParams(data=data)._data
+                        )
                     else:
                         output = make_response(
-                            error=JSONRPCServerError(data=data)._data)
+                            error=JSONRPCServerError(data=data)._data
+                        )
                 else:
                     output = make_response(result=result)
             finally:

@@ -2,18 +2,18 @@ import json
 import logging
 import math
 
+from .base import JSONRPCBaseRequest, JSONRPCBaseResponse, serializes
 from .exceptions import (
     JSONRPCError,
     JSONRPCInvalidRequest,
     JSONRPCInvalidRequestException,
 )
-from .base import JSONRPCBaseRequest, JSONRPCBaseResponse, serializes
 
 logger = logging.getLogger(__name__)
 
 
 def _validate_id(value):
-    """ Raise ValueError unless value is a valid JSON-RPC 2.0 id.
+    """Raise ValueError unless value is a valid JSON-RPC 2.0 id.
 
     The specification allows a String, Number, or Null. bool is rejected
     explicitly because it is a subclass of int in Python, while JSON true and
@@ -26,8 +26,7 @@ def _validate_id(value):
     if value is None:
         return
 
-    if isinstance(value, bool) or not isinstance(
-            value, (str, int, float)):
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
         raise ValueError("id should be string, number or null")
 
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
@@ -35,8 +34,7 @@ def _validate_id(value):
 
 
 class JSONRPC20Request(JSONRPCBaseRequest):
-
-    """ A rpc call is represented by sending a Request object to a Server.
+    """A rpc call is represented by sending a Request object to a Server.
 
     :param str method: A String containing the name of the method to be
         invoked. Method names that begin with the word rpc followed by a
@@ -78,7 +76,8 @@ class JSONRPC20Request(JSONRPCBaseRequest):
     @property
     def data(self):
         data = dict(
-            (k, v) for k, v in self._data.items()
+            (k, v)
+            for k, v in self._data.items()
             if not (k == "id" and self.is_notification)
         )
         data["jsonrpc"] = self.JSONRPC_VERSION
@@ -102,10 +101,11 @@ class JSONRPC20Request(JSONRPCBaseRequest):
 
         if value.startswith("rpc."):
             raise ValueError(
-                "Method names that begin with the word rpc followed by a " +
-                "period character (U+002E or ASCII 46) are reserved for " +
-                "rpc-internal methods and extensions and MUST NOT be used " +
-                "for anything else.")
+                "Method names that begin with the word rpc followed by a "
+                + "period character (U+002E or ASCII 46) are reserved for "
+                + "rpc-internal methods and extensions and MUST NOT be used "
+                + "for anything else."
+            )
 
         self._data["method"] = str(value)
 
@@ -116,7 +116,7 @@ class JSONRPC20Request(JSONRPCBaseRequest):
     @params.setter
     def params(self, value):
         if value is not None and not isinstance(value, (list, tuple, dict)):
-            raise ValueError("Incorrect params {0}".format(value))
+            raise ValueError(f"Incorrect params {value}")
 
         value = list(value) if isinstance(value, tuple) else value
 
@@ -156,8 +156,9 @@ class JSONRPC20Request(JSONRPCBaseRequest):
             try:
                 requests.append(cls._from_element(d))
             except JSONRPCInvalidRequestException:
-                invalid.append((position, JSONRPC20Response(
-                    error=JSONRPCInvalidRequest()._data)))
+                invalid.append(
+                    (position, JSONRPC20Response(error=JSONRPCInvalidRequest()._data))
+                )
 
         batch = JSONRPC20BatchRequest(*requests)
         batch.invalid_responses = invalid
@@ -165,10 +166,11 @@ class JSONRPC20Request(JSONRPCBaseRequest):
 
     @classmethod
     def _from_element(cls, d):
-        """ Parse one request object; raise JSONRPCInvalidRequestException."""
+        """Parse one request object; raise JSONRPCInvalidRequestException."""
         if not isinstance(d, dict):
             raise JSONRPCInvalidRequestException(
-                "Each request should be an object (dict)")
+                "Each request should be an object (dict)"
+            )
 
         if not cls.REQUIRED_FIELDS <= set(d.keys()) <= cls.POSSIBLE_FIELDS:
             extra = set(d.keys()) - cls.POSSIBLE_FIELDS
@@ -178,16 +180,17 @@ class JSONRPC20Request(JSONRPCBaseRequest):
 
         try:
             return JSONRPC20Request(
-                method=d["method"], params=d.get("params"),
-                _id=d.get("id"), is_notification="id" not in d,
+                method=d["method"],
+                params=d.get("params"),
+                _id=d.get("id"),
+                is_notification="id" not in d,
             )
         except ValueError as e:
             raise JSONRPCInvalidRequestException(str(e))
 
 
-class JSONRPC20BatchRequest(object):
-
-    """ Batch JSON-RPC 2.0 Request.
+class JSONRPC20BatchRequest:
+    """Batch JSON-RPC 2.0 Request.
 
     :param JSONRPC20Request *requests: requests
 
@@ -215,8 +218,7 @@ class JSONRPC20BatchRequest(object):
 
 
 class JSONRPC20Response(JSONRPCBaseResponse):
-
-    """ JSON-RPC response object to JSONRPC20Request.
+    """JSON-RPC response object to JSONRPC20Request.
 
     When a rpc call is made, the Server MUST reply with a Response, except for
     in the case of Notifications. The Response is expressed as a single JSON
@@ -292,8 +294,7 @@ class JSONRPC20Response(JSONRPCBaseResponse):
         self._data["id"] = value
 
 
-class JSONRPC20BatchResponse(object):
-
+class JSONRPC20BatchResponse:
     JSONRPC_VERSION = "2.0"
 
     serialize = staticmethod(json.dumps)
@@ -308,7 +309,7 @@ class JSONRPC20BatchResponse(object):
 
     @property
     def json(self):
-        """ Serialized batch response; always valid JSON-RPC.
+        """Serialized batch response; always valid JSON-RPC.
 
         A response that cannot be serialized is replaced by its fallback
         (see JSONRPCBaseResponse.fallback_data); the others are kept.
@@ -323,7 +324,8 @@ class JSONRPC20BatchResponse(object):
         except Exception:
             logger.exception(
                 "Could not serialize JSON-RPC batch response, "
-                "sending fallbacks for the failing responses")
+                "sending fallbacks for the failing responses"
+            )
 
         data = []
         for response in self.responses:

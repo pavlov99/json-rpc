@@ -1,5 +1,5 @@
-from .manager import JSONRPCResponseManager
 from .dispatcher import Dispatcher
+from .manager import JSONRPCResponseManager
 
 __all__ = ["Dispatcher", "JSONRPCResponseManager", "dispatcher"]
 

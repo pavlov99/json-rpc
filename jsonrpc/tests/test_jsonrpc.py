@@ -1,1 +1,1 @@
-""" Tets base JSON-RPC structures."""
+"""Tets base JSON-RPC structures."""

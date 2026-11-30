@@ -1,13 +1,12 @@
-""" Test base JSON-RPC classes."""
-
-from ..base import JSONRPCBaseRequest, JSONRPCBaseResponse
+"""Test base JSON-RPC classes."""
 
 import unittest
 
+from ..base import JSONRPCBaseRequest, JSONRPCBaseResponse
+
 
 class TestJSONRPCBaseRequest(unittest.TestCase):
-
-    """ Test JSONRPCBaseRequest functionality."""
+    """Test JSONRPCBaseRequest functionality."""
 
     def test_data(self):
         request = JSONRPCBaseRequest()
@@ -21,8 +20,7 @@ class TestJSONRPCBaseRequest(unittest.TestCase):
 
 
 class TestJSONRPCBaseResponse(unittest.TestCase):
-
-    """ Test JSONRPCBaseResponse functionality."""
+    """Test JSONRPCBaseResponse functionality."""
 
     def test_data(self):
         response = JSONRPCBaseResponse(result="")

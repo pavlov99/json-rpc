@@ -1,10 +1,11 @@
-import requests
 import json
+
+import requests
 
 
 def main():
     url = "http://localhost:4000/jsonrpc"
-    headers = {'content-type': 'application/json'}
+    headers = {"content-type": "application/json"}
 
     # Example echo method
     payload = {
@@ -13,8 +14,7 @@ def main():
         "jsonrpc": "2.0",
         "id": 0,
     }
-    response = requests.post(
-        url, data=json.dumps(payload), headers=headers).json()
+    response = requests.post(url, data=json.dumps(payload), headers=headers).json()
 
     assert response["result"] == "echome!"
     assert response["jsonrpc"] == "2.0"
@@ -26,8 +26,7 @@ def main():
         "params": ["echome!"],
         "id": 0,
     }
-    response = requests.post(
-        url, data=json.dumps(payload), headers=headers).json()
+    response = requests.post(url, data=json.dumps(payload), headers=headers).json()
 
     assert response["result"] == "echome!"
     assert response["error"] is None
@@ -41,8 +40,7 @@ def main():
         "jsonrpc": "2.0",
         "id": 1,
     }
-    response = requests.post(
-        url, data=json.dumps(payload), headers=headers).json()
+    response = requests.post(url, data=json.dumps(payload), headers=headers).json()
 
     assert response["result"] == 3
     assert response["jsonrpc"] == "2.0"
@@ -55,8 +53,7 @@ def main():
         "jsonrpc": "2.0",
         "id": 3,
     }
-    response = requests.post(
-        url, data=json.dumps(payload), headers=headers).json()
+    response = requests.post(url, data=json.dumps(payload), headers=headers).json()
 
     assert response["result"] == "json-rpc"
     assert response["jsonrpc"] == "2.0"
@@ -69,8 +66,7 @@ def main():
         "jsonrpc": "2.0",
         "id": 4,
     }
-    response = requests.post(
-        url, data=json.dumps(payload), headers=headers).json()
+    response = requests.post(url, data=json.dumps(payload), headers=headers).json()
 
     assert response["error"]["message"] == "Invalid params"
     assert response["error"]["code"] == -32602
