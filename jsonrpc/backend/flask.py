@@ -2,12 +2,11 @@ import json
 import logging
 from uuid import uuid4
 
-from flask import Blueprint, request, Response
+from flask import Blueprint, Response, request
 
+from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager
 from ..utils import DatetimeDecimalEncoder, render_method_map
-from ..dispatcher import Dispatcher
-
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +18,7 @@ JSON_CONTENT_TYPES = (
 )
 
 
-class JSONRPCAPI(object):
+class JSONRPCAPI:
     def __init__(self, dispatcher=None, check_content_type=True):
         """
 
@@ -37,34 +36,33 @@ class JSONRPCAPI(object):
           check_content_type is enforced; it used to be ignored.
 
         """
-        self.dispatcher = dispatcher if dispatcher is not None \
-            else Dispatcher()
+        self.dispatcher = dispatcher if dispatcher is not None else Dispatcher()
         self.check_content_type = check_content_type
 
     def as_blueprint(self, name=None):
         blueprint = Blueprint(name if name else str(uuid4()), __name__)
-        blueprint.add_url_rule(
-            '/', view_func=self.jsonrpc, methods=['POST'])
-        blueprint.add_url_rule(
-            '/map', view_func=self.jsonrpc_map, methods=['GET'])
+        blueprint.add_url_rule("/", view_func=self.jsonrpc, methods=["POST"])
+        blueprint.add_url_rule("/map", view_func=self.jsonrpc_map, methods=["GET"])
         return blueprint
 
     def as_view(self):
         return self.jsonrpc
 
     def jsonrpc(self):
-        if self.check_content_type and \
-                request.mimetype not in JSON_CONTENT_TYPES:
+        if self.check_content_type and request.mimetype not in JSON_CONTENT_TYPES:
             return Response(
-                "Unsupported Media Type: Content-Type must be "
-                "application/json\n",
-                status=415, content_type="text/plain")
+                "Unsupported Media Type: Content-Type must be application/json\n",
+                status=415,
+                content_type="text/plain",
+            )
 
         jsonrpc_request, response = JSONRPCResponseManager.parse_request(
-            self._get_request_str())
+            self._get_request_str()
+        )
         if jsonrpc_request is not None:
             response = JSONRPCResponseManager.handle_request(
-                jsonrpc_request, self.dispatcher)
+                jsonrpc_request, self.dispatcher
+            )
 
         if response:
             response.serialize = self._serialize
@@ -73,7 +71,7 @@ class JSONRPCAPI(object):
         return Response(response, content_type="application/json")
 
     def jsonrpc_map(self):
-        """ Map of json-rpc available calls.
+        """Map of json-rpc available calls.
 
         :return str:
 

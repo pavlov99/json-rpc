@@ -1,6 +1,8 @@
 import json
+import unittest
 
 from ..exceptions import (
+    JSONRPCDispatchException,
     JSONRPCError,
     JSONRPCInternalError,
     JSONRPCInvalidParams,
@@ -8,10 +10,7 @@ from ..exceptions import (
     JSONRPCMethodNotFound,
     JSONRPCParseError,
     JSONRPCServerError,
-    JSONRPCDispatchException,
 )
-
-import unittest
 
 
 class TestJSONRPCError(unittest.TestCase):
@@ -22,7 +21,7 @@ class TestJSONRPCError(unittest.TestCase):
         }
 
     def test_correct_init(self):
-        """ Test object is created."""
+        """Test object is created."""
         JSONRPCError(**self.error_params)
 
     def test_validation_incorrect_no_parameters(self):
@@ -76,11 +75,13 @@ class TestJSONRPCError(unittest.TestCase):
         )
 
     def test_from_json(self):
-        str_json = json.dumps({
-            "code": 0,
-            "message": "",
-            "data": {},
-        })
+        str_json = json.dumps(
+            {
+                "code": 0,
+                "message": "",
+                "data": {},
+            }
+        )
 
         request = JSONRPCError.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPCError))
@@ -139,8 +140,7 @@ class TestJSONRPCMethodNotFound(unittest.TestCase):
 
 class TestJSONRPCDispatchException(unittest.TestCase):
     def test_code_message(self):
-        error = JSONRPCDispatchException(message="message",
-                                         code=400, data={"param": 1})
+        error = JSONRPCDispatchException(message="message", code=400, data={"param": 1})
         self.assertEqual(error.error.code, 400)
         self.assertEqual(error.error.message, "message")
         self.assertEqual(error.error.data, {"param": 1})

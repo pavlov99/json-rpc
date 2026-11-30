@@ -46,9 +46,15 @@ include = ["jsonrpc*"]
 target-version = "py310"
 
 [tool.ruff.lint]
-# Start with errors only (syntax, undefined names, unused imports, ...);
-# more rules follow once the Python 2 code is gone (#142).
-select = ["E4", "E7", "E9", "F"]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import sorting
+    "UP",       # pyupgrade: modern syntax for the target version
+    "B",        # bugbear: likely bugs
+    "SIM",      # simplifications
+    "RUF",      # ruff-specific
+]
 
 [tool.mypy]
 files = ["jsonrpc"]

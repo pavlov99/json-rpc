@@ -4,7 +4,7 @@ from ..manager import JSONRPCResponseManager
 
 
 def distance(a: float, b: float) -> float:
-    return (a ** 2 + b ** 2) ** 0.5
+    return (a**2 + b**2) ** 0.5
 
 
 class TestJSONRPCResponseManager(unittest.TestCase):
@@ -21,4 +21,4 @@ class TestJSONRPCResponseManager(unittest.TestCase):
 
         # Make sure this returns JSONRPCInvalidParams rather than raising
         # UnboundLocalError
-        self.assertEqual(result.error['code'], -32602)
+        self.assertEqual(result.error["code"], -32602)

@@ -1,19 +1,17 @@
 import json
+import unittest
 
 from ..exceptions import JSONRPCInvalidRequestException
 from ..jsonrpc2 import (
-    JSONRPC20Request,
     JSONRPC20BatchRequest,
-    JSONRPC20Response,
     JSONRPC20BatchResponse,
+    JSONRPC20Request,
+    JSONRPC20Response,
 )
-
-import unittest
 
 
 class TestJSONRPC20Request(unittest.TestCase):
-
-    """ Test JSONRPC20Request functionality."""
+    """Test JSONRPC20Request functionality."""
 
     def setUp(self):
         self.request_params = {
@@ -23,7 +21,7 @@ class TestJSONRPC20Request(unittest.TestCase):
         }
 
     def test_correct_init(self):
-        """ Test object is created."""
+        """Test object is created."""
         JSONRPC20Request(**self.request_params)
 
     def test_validation_incorrect_no_parameters(self):
@@ -44,7 +42,7 @@ class TestJSONRPC20Request(unittest.TestCase):
             JSONRPC20Request(**self.request_params)
 
     def test_method_validation_str_rpc_prefix(self):
-        """ Test method SHOULD NOT starts with rpc. """
+        """Test method SHOULD NOT starts with rpc."""
         self.request_params.update({"method": "rpc."})
         with self.assertRaises(ValueError):
             JSONRPC20Request(**self.request_params)
@@ -148,131 +146,179 @@ class TestJSONRPC20Request(unittest.TestCase):
 
     def test_data_method_1(self):
         r = JSONRPC20Request("add")
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+        )
 
     def test_data_method_2(self):
         r = JSONRPC20Request(method="add")
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+        )
 
     def test_data_method_3(self):
         r = JSONRPC20Request("add", None)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+        )
 
     def test_data_params_1(self):
         r = JSONRPC20Request("add", params=None, _id=None)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+        )
 
     def test_data_params_2(self):
         r = JSONRPC20Request("add", [])
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_params_3(self):
         r = JSONRPC20Request("add", ())
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": [],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+        )
 
     def test_data_params_4(self):
         r = JSONRPC20Request("add", (1, 2))
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": [1, 2],
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": [1, 2],
+                "id": None,
+            },
+        )
 
     def test_data_params_5(self):
         r = JSONRPC20Request("add", {"a": 0})
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": {"a": 0},
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": {"a": 0},
+                "id": None,
+            },
+        )
 
     def test_data_id_1(self):
         r = JSONRPC20Request("add", _id="null")
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": "null",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": "null",
+            },
+        )
 
     def test_data_id_1_notification(self):
         r = JSONRPC20Request("add", _id="null", is_notification=True)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+            },
+        )
 
     def test_data_id_2(self):
         r = JSONRPC20Request("add", _id=None)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+        )
 
     def test_data_id_2_notification(self):
         r = JSONRPC20Request("add", _id=None, is_notification=True)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+            },
+        )
 
     def test_data_id_3(self):
         r = JSONRPC20Request("add", _id="id")
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": "id",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": "id",
+            },
+        )
 
     def test_data_id_3_notification(self):
         r = JSONRPC20Request("add", _id="id", is_notification=True)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+            },
+        )
 
     def test_data_id_4(self):
         r = JSONRPC20Request("add", _id=0)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": 0,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": 0,
+            },
+        )
 
     def test_data_id_4_notification(self):
         r = JSONRPC20Request("add", _id=0, is_notification=True)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "method": "add",
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+            },
+        )
 
     def test_is_notification(self):
         r = JSONRPC20Request("add")
@@ -310,110 +356,148 @@ class TestJSONRPC20Request(unittest.TestCase):
 
     def test_serialize_method_1(self):
         r = JSONRPC20Request("add")
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_method_2(self):
         r = JSONRPC20Request(method="add")
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_method_3(self):
         r = JSONRPC20Request("add", None)
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_params_1(self):
         r = JSONRPC20Request("add", params=None, _id=None)
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_params_2(self):
         r = JSONRPC20Request("add", [])
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": [],
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_params_3(self):
         r = JSONRPC20Request("add", ())
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": [],
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": [],
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_params_4(self):
         r = JSONRPC20Request("add", (1, 2))
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": [1, 2],
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": [1, 2],
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_params_5(self):
         r = JSONRPC20Request("add", {"a": 0})
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "params": {"a": 0},
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "params": {"a": 0},
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_id_1(self):
         r = JSONRPC20Request("add", _id="null")
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": "null",
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": "null",
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_id_2(self):
         r = JSONRPC20Request("add", _id=None)
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": None,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": None,
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_id_3(self):
         r = JSONRPC20Request("add", _id="id")
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": "id",
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": "id",
+            },
+            json.loads(r.json),
+        )
 
     def test_serialize_id_4(self):
         r = JSONRPC20Request("add", _id=0)
-        self.assertTrue({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "id": 0,
-        }, json.loads(r.json))
+        self.assertTrue(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "id": 0,
+            },
+            json.loads(r.json),
+        )
 
     def test_from_json_request_no_id(self):
-        str_json = json.dumps({
-            "method": "add",
-            "params": [1, 2],
-            "jsonrpc": "2.0",
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "params": [1, 2],
+                "jsonrpc": "2.0",
+            }
+        )
 
         request = JSONRPC20Request.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPC20Request))
@@ -423,10 +507,12 @@ class TestJSONRPC20Request(unittest.TestCase):
         self.assertTrue(request.is_notification)
 
     def test_from_json_request_no_params(self):
-        str_json = json.dumps({
-            "method": "add",
-            "jsonrpc": "2.0",
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "jsonrpc": "2.0",
+            }
+        )
 
         request = JSONRPC20Request.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPC20Request))
@@ -436,11 +522,13 @@ class TestJSONRPC20Request(unittest.TestCase):
         self.assertTrue(request.is_notification)
 
     def test_from_json_request_null_id(self):
-        str_json = json.dumps({
-            "method": "add",
-            "jsonrpc": "2.0",
-            "id": None,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "jsonrpc": "2.0",
+                "id": None,
+            }
+        )
 
         request = JSONRPC20Request.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPC20Request))
@@ -450,12 +538,14 @@ class TestJSONRPC20Request(unittest.TestCase):
         self.assertFalse(request.is_notification)
 
     def test_from_json_request(self):
-        str_json = json.dumps({
-            "method": "add",
-            "params": [0, 1],
-            "jsonrpc": "2.0",
-            "id": "id",
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "params": [0, 1],
+                "jsonrpc": "2.0",
+                "id": "id",
+            }
+        )
 
         request = JSONRPC20Request.from_json(str_json)
         self.assertTrue(isinstance(request, JSONRPC20Request))
@@ -465,22 +555,26 @@ class TestJSONRPC20Request(unittest.TestCase):
         self.assertFalse(request.is_notification)
 
     def test_from_json_request_float_id(self):
-        str_json = json.dumps({
-            "method": "add",
-            "jsonrpc": "2.0",
-            "id": 1.5,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "jsonrpc": "2.0",
+                "id": 1.5,
+            }
+        )
 
         request = JSONRPC20Request.from_json(str_json)
         self.assertEqual(request._id, 1.5)
         self.assertFalse(request.is_notification)
 
     def test_from_json_invalid_request_bool_id(self):
-        str_json = json.dumps({
-            "method": "add",
-            "jsonrpc": "2.0",
-            "id": True,
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+                "jsonrpc": "2.0",
+                "id": True,
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC20Request.from_json(str_json)
@@ -494,27 +588,33 @@ class TestJSONRPC20Request(unittest.TestCase):
                 JSONRPC20Request.from_json(str_json)
 
     def test_from_json_invalid_request_jsonrpc(self):
-        str_json = json.dumps({
-            "method": "add",
-        })
+        str_json = json.dumps(
+            {
+                "method": "add",
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC20Request.from_json(str_json)
 
     def test_from_json_invalid_request_method(self):
-        str_json = json.dumps({
-            "jsonrpc": "2.0",
-        })
+        str_json = json.dumps(
+            {
+                "jsonrpc": "2.0",
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC20Request.from_json(str_json)
 
     def test_from_json_invalid_request_extra_data(self):
-        str_json = json.dumps({
-            "jsonrpc": "2.0",
-            "method": "add",
-            "is_notification": True,
-        })
+        str_json = json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "method": "add",
+                "is_notification": True,
+            }
+        )
 
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC20Request.from_json(str_json)
@@ -532,26 +632,38 @@ class TestJSONRPC20Request(unittest.TestCase):
 
 
 class TestJSONRPC20BatchRequest(unittest.TestCase):
-
-    """ Test JSONRPC20BatchRequest functionality."""
+    """Test JSONRPC20BatchRequest functionality."""
 
     def test_batch_request(self):
         request = JSONRPC20BatchRequest(
             JSONRPC20Request("devide", {"num": 1, "denom": 2}, _id=1),
             JSONRPC20Request("devide", {"num": 3, "denom": 2}, _id=2),
         )
-        self.assertEqual(json.loads(request.json), [
-            {"method": "devide", "params": {"num": 1, "denom": 2}, "id": 1,
-             "jsonrpc": "2.0"},
-            {"method": "devide", "params": {"num": 3, "denom": 2}, "id": 2,
-             "jsonrpc": "2.0"},
-        ])
+        self.assertEqual(
+            json.loads(request.json),
+            [
+                {
+                    "method": "devide",
+                    "params": {"num": 1, "denom": 2},
+                    "id": 1,
+                    "jsonrpc": "2.0",
+                },
+                {
+                    "method": "devide",
+                    "params": {"num": 3, "denom": 2},
+                    "id": 2,
+                    "jsonrpc": "2.0",
+                },
+            ],
+        )
 
     def test_from_json_batch(self):
-        str_json = json.dumps([
-            {"method": "add", "params": [1, 2], "jsonrpc": "2.0"},
-            {"method": "mul", "params": [1, 2], "jsonrpc": "2.0"},
-        ])
+        str_json = json.dumps(
+            [
+                {"method": "add", "params": [1, 2], "jsonrpc": "2.0"},
+                {"method": "mul", "params": [1, 2], "jsonrpc": "2.0"},
+            ]
+        )
 
         requests = JSONRPC20BatchRequest.from_json(str_json)
         self.assertTrue(isinstance(requests, JSONRPC20BatchRequest))
@@ -563,9 +675,11 @@ class TestJSONRPC20BatchRequest(unittest.TestCase):
             self.assertTrue(r.is_notification)
 
     def test_from_json_batch_one(self):
-        str_json = json.dumps([
-            {"method": "add", "params": [1, 2], "jsonrpc": "2.0", "id": None},
-        ])
+        str_json = json.dumps(
+            [
+                {"method": "add", "params": [1, 2], "jsonrpc": "2.0", "id": None},
+            ]
+        )
 
         requests = JSONRPC20Request.from_json(str_json)
         self.assertTrue(isinstance(requests, JSONRPC20BatchRequest))
@@ -589,8 +703,7 @@ class TestJSONRPC20BatchRequest(unittest.TestCase):
 
 
 class TestJSONRPC20Response(unittest.TestCase):
-
-    """ Test JSONRPC20Response functionality."""
+    """Test JSONRPC20Response functionality."""
 
     def setUp(self):
         self.response_success_params = {
@@ -606,7 +719,7 @@ class TestJSONRPC20Response(unittest.TestCase):
         }
 
     def test_correct_init(self):
-        """ Test object is created."""
+        """Test object is created."""
         JSONRPC20Response(**self.response_success_params)
 
     def test_validation_incorrect_no_parameters(self):
@@ -686,80 +799,99 @@ class TestJSONRPC20Response(unittest.TestCase):
                 response._id = value
 
     def test_invalid_error_leaves_response_unchanged(self):
-        for error in ({"code": "1", "message": "error"},   # code not int
-                      {"code": 1},                           # no message
-                      {"code": 1, "message": "e", "x": 1},   # unknown key
-                      "error"):                              # not a dict
+        for error in (
+            {"code": "1", "message": "error"},  # code not int
+            {"code": 1},  # no message
+            {"code": 1, "message": "e", "x": 1},  # unknown key
+            "error",
+        ):  # not a dict
             response = JSONRPC20Response(result="ok", _id=1)
             with self.assertRaises((TypeError, ValueError)):
                 response.error = error
-            self.assertEqual(response.data, {
-                "jsonrpc": "2.0", "result": "ok", "id": 1})
+            self.assertEqual(response.data, {"jsonrpc": "2.0", "result": "ok", "id": 1})
             self.assertIsNone(response.error)
             response.result = "still settable"
 
     def test_data_result(self):
         r = JSONRPC20Response(result="")
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "result": "",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "result": "",
+                "id": None,
+            },
+        )
 
     def test_data_result_id_none(self):
         r = JSONRPC20Response(result="", _id=None)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "result": "",
-            "id": None,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "result": "",
+                "id": None,
+            },
+        )
 
     def test_data_result_id(self):
         r = JSONRPC20Response(result="", _id=0)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "result": "",
-            "id": 0,
-        })
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "result": "",
+                "id": 0,
+            },
+        )
 
     def test_data_error(self):
         r = JSONRPC20Response(error={"code": 0, "message": ""})
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "error": {
-                "code": 0,
-                "message": "",
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "error": {
+                    "code": 0,
+                    "message": "",
+                },
+                "id": None,
             },
-            "id": None,
-        })
+        )
 
     def test_data_error_id_none(self):
         r = JSONRPC20Response(error={"code": 0, "message": ""}, _id=None)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "error": {
-                "code": 0,
-                "message": "",
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "error": {
+                    "code": 0,
+                    "message": "",
+                },
+                "id": None,
             },
-            "id": None,
-        })
+        )
 
     def test_data_error_id(self):
         r = JSONRPC20Response(error={"code": 0, "message": ""}, _id=0)
         self.assertEqual(json.loads(r.json), r.data)
-        self.assertEqual(r.data, {
-            "jsonrpc": "2.0",
-            "error": {
-                "code": 0,
-                "message": "",
+        self.assertEqual(
+            r.data,
+            {
+                "jsonrpc": "2.0",
+                "error": {
+                    "code": 0,
+                    "message": "",
+                },
+                "id": 0,
             },
-            "id": 0,
-        })
+        )
 
     def test_data_setter(self):
         response = JSONRPC20Response(**self.response_success_params)
@@ -774,18 +906,20 @@ class TestJSONRPC20Response(unittest.TestCase):
 
 
 class TestJSONRPC20BatchResponse(unittest.TestCase):
-
-    """ Test JSONRPC20BatchResponse functionality."""
+    """Test JSONRPC20BatchResponse functionality."""
 
     def test_batch_response(self):
         response = JSONRPC20BatchResponse(
             JSONRPC20Response(result="result", _id=1),
             JSONRPC20Response(error={"code": 0, "message": ""}, _id=2),
         )
-        self.assertEqual(json.loads(response.json), [
-            {"result": "result", "id": 1, "jsonrpc": "2.0"},
-            {"error": {"code": 0, "message": ""}, "id": 2, "jsonrpc": "2.0"},
-        ])
+        self.assertEqual(
+            json.loads(response.json),
+            [
+                {"result": "result", "id": 1, "jsonrpc": "2.0"},
+                {"error": {"code": 0, "message": ""}, "id": 2, "jsonrpc": "2.0"},
+            ],
+        )
 
     def test_response_iterator(self):
         responses = JSONRPC20BatchResponse(
@@ -802,8 +936,11 @@ class TestJSONRPC20BatchResponse(unittest.TestCase):
             JSONRPC20Response(result="result", _id=2),
             JSONRPC20Response(result="result"),
         )
-        self.assertEqual(response.data, [
-            {"id": 1, "jsonrpc": "2.0", "result": "result"},
-            {"id": 2, "jsonrpc": "2.0", "result": "result"},
-            {"id": None, "jsonrpc": "2.0", "result": "result"},
-        ])
+        self.assertEqual(
+            response.data,
+            [
+                {"id": 1, "jsonrpc": "2.0", "result": "result"},
+                {"id": 2, "jsonrpc": "2.0", "result": "result"},
+                {"id": None, "jsonrpc": "2.0", "result": "result"},
+            ],
+        )

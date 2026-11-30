@@ -1,9 +1,9 @@
-from ..dispatcher import Dispatcher
 import unittest
+
+from ..dispatcher import Dispatcher
 
 
 class Math:
-
     def sum(self, a, b):
         return a + b
 
@@ -12,8 +12,7 @@ class Math:
 
 
 class TestDispatcher(unittest.TestCase):
-
-    """ Test Dispatcher functionality."""
+    """Test Dispatcher functionality."""
 
     def test_getter(self):
         d = Dispatcher()
@@ -113,8 +112,7 @@ class TestDispatcher(unittest.TestCase):
 
     def test_init_from_object_instance(self):
 
-        class Dummy():
-
+        class Dummy:
             def one(self):
                 pass
 
@@ -132,8 +130,8 @@ class TestDispatcher(unittest.TestCase):
     def test_init_from_dictionary(self):
 
         dummy = {
-            'one': lambda x: x,
-            'two': lambda x: x,
+            "one": lambda x: x,
+            "two": lambda x: x,
         }
 
         d = Dispatcher(dummy)
@@ -144,4 +142,4 @@ class TestDispatcher(unittest.TestCase):
     def test_dispatcher_representation(self):
 
         d = Dispatcher()
-        self.assertEqual('{}', repr(d))
+        self.assertEqual("{}", repr(d))
