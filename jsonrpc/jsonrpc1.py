@@ -92,9 +92,15 @@ class JSONRPC10Request(JSONRPCBaseRequest):
             raise ValueError("data should be dict")
 
         if cls.REQUIRED_FIELDS <= set(data.keys()) <= cls.POSSIBLE_FIELDS:
-            return cls(
-                method=data["method"], params=data["params"], _id=data["id"]
-            )
+            try:
+                return cls(
+                    method=data["method"], params=data["params"],
+                    _id=data["id"]
+                )
+            except ValueError as e:
+                # Invalid method or params: an Invalid Request response,
+                # not an exception escaping the manager (HTTP 500).
+                raise JSONRPCInvalidRequestException(str(e))
         else:
             extra = set(data.keys()) - cls.POSSIBLE_FIELDS
             missed = cls.REQUIRED_FIELDS - set(data.keys())
