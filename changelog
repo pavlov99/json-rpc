@@ -36,6 +36,11 @@
 	yet. It follows the specification exactly: "params": null and a
 	"jsonrpc" member other than "2.0" (e.g. "2") are Invalid Request;
 	1.x accepted both, and the 1.x API will keep doing so.
+	* ADD: jsonrpc.v1, the JSON-RPC 1.0 wire format, following the 1.0
+	specification: method, params (an array) and id required, any JSON
+	value as an id, a null id makes a notification, no batches; responses
+	always have result and error (#172). Not used by
+	JSONRPCResponseManager yet.
 	* REF: JSONRPCError arguments are (message, data, code). The 1.x
 	positional order JSONRPCError(code, message, data) still works and
 	emits a DeprecationWarning. A message passed to a predefined error

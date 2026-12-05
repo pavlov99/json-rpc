@@ -56,6 +56,7 @@ it is rewritten. `git blame` skips formatting commits listed in `.git-blame-igno
 | `jsonrpc/errors.py` | 2.0 error hierarchy: `JSONRPCError(Exception)` + `ParseError`, `InvalidRequestError`, `MethodNotFoundError`, `InvalidParamsError`, `InternalError`, `ServerError` (`CODE`/`MESSAGE` class constants). Methods raise them. |
 | `jsonrpc/models.py` | 2.0 models: frozen `Call`, `Result`, `Failure` dataclasses, `NO_ID` (notification marker) |
 | `jsonrpc/v2.py` | 2.0 wire format: `parse(data)` (never raises, per-element batch errors) and `render(reply) -> dict`. Not used by the manager until step 5. |
+| `jsonrpc/v1.py` | 1.0 wire format: `parse(data)` (method/params/id required, params an array, any JSON id, `null` id = notification, no batches) and `render(reply)` (both `result` and `error`). |
 | `jsonrpc/exceptions.py` | 1.x names: aliases of the `errors` classes, `JSONRPCDispatchException` (a `JSONRPCError` subclass), `JSONRPCInvalidRequestException` (parse signal) |
 | `jsonrpc/utils.py` | `JSONSerializable`, `DatetimeDecimalEncoder`, `is_invalid_params` (signature bind), `render_method_map` |
 | `jsonrpc/backend/{django,flask}.py` | Framework adapters + `/map` docstring view |
