@@ -10,10 +10,10 @@ from .. import exceptions
 from ..dispatcher import Dispatcher
 from ..errors import (
     InternalError,
-    InvalidParams,
-    InvalidRequest,
+    InvalidParamsError,
+    InvalidRequestError,
     JSONRPCError,
-    MethodNotFound,
+    MethodNotFoundError,
     ParseError,
     ServerError,
 )
@@ -22,15 +22,15 @@ from ..manager import JSONRPCResponseManager
 
 PREDEFINED = [
     (ParseError, -32700, "Parse error"),
-    (InvalidRequest, -32600, "Invalid Request"),
-    (MethodNotFound, -32601, "Method not found"),
-    (InvalidParams, -32602, "Invalid params"),
+    (InvalidRequestError, -32600, "Invalid Request"),
+    (MethodNotFoundError, -32601, "Method not found"),
+    (InvalidParamsError, -32602, "Invalid params"),
     (InternalError, -32603, "Internal error"),
     (ServerError, -32000, "Server error"),
 ]
 
 
-class InsufficientFunds(JSONRPCError):
+class InsufficientFundsError(JSONRPCError):
     CODE = 1001
     MESSAGE = "Insufficient funds"
 
@@ -49,22 +49,38 @@ class TestHierarchy(unittest.TestCase):
     def test_1x_names_are_the_same_classes(self):
         self.assertIs(exceptions.JSONRPCError, JSONRPCError)
         self.assertIs(exceptions.JSONRPCParseError, ParseError)
-        self.assertIs(exceptions.JSONRPCInvalidRequest, InvalidRequest)
-        self.assertIs(exceptions.JSONRPCMethodNotFound, MethodNotFound)
-        self.assertIs(exceptions.JSONRPCInvalidParams, InvalidParams)
+        self.assertIs(exceptions.JSONRPCInvalidRequest, InvalidRequestError)
+        self.assertIs(exceptions.JSONRPCMethodNotFound, MethodNotFoundError)
+        self.assertIs(exceptions.JSONRPCInvalidParams, InvalidParamsError)
         self.assertIs(exceptions.JSONRPCInternalError, InternalError)
         self.assertIs(exceptions.JSONRPCServerError, ServerError)
+
+    def test_jsonrpc_exception_is_jsonrpc_error(self):
+        # 1.x had a second base class; it is now the same one.
+        self.assertIs(exceptions.JSONRPCException, JSONRPCError)
+
+    def test_invalid_request_exception_is_invalid_request_error(self):
+        e = exceptions.JSONRPCInvalidRequestException("Missed fields: method")
+        self.assertIsInstance(e, InvalidRequestError)
+        self.assertEqual((e.code, e.message), (-32600, "Missed fields: method"))
+        self.assertEqual(exceptions.JSONRPCInvalidRequestException().code, -32600)
+
+    def test_all_names_end_with_error(self):
+        from .. import errors
+
+        for name in errors.__all__:
+            self.assertTrue(name.endswith("Error"), name)
 
     def test_top_level_imports(self):
         import jsonrpc
 
-        self.assertIs(jsonrpc.InvalidParams, InvalidParams)
+        self.assertIs(jsonrpc.InvalidParamsError, InvalidParamsError)
         self.assertIs(jsonrpc.JSONRPCError, JSONRPCError)
 
 
 class TestConstructor(unittest.TestCase):
     def test_message_first(self):
-        error = InvalidParams("amount must be positive", data={"amount": -1})
+        error = InvalidParamsError("amount must be positive", data={"amount": -1})
         self.assertEqual(error.code, -32602)
         self.assertEqual(error.message, "amount must be positive")
         self.assertEqual(error.data, {"amount": -1})
@@ -81,10 +97,10 @@ class TestConstructor(unittest.TestCase):
             JSONRPCError(code=1)
 
     def test_predefined_code_is_fixed(self):
-        self.assertEqual(InvalidParams(code=1).code, -32602)
+        self.assertEqual(InvalidParamsError(code=1).code, -32602)
 
     def test_application_error_class(self):
-        error = InsufficientFunds(data={"balance": 3})
+        error = InsufficientFundsError(data={"balance": 3})
         self.assertEqual(error.code, 1001)
         self.assertEqual(error.message, "Insufficient funds")
         self.assertEqual(error._data["data"], {"balance": 3})
@@ -115,7 +131,7 @@ class TestConstructor(unittest.TestCase):
             JSONRPCError("m", None, 1, "extra")
 
     def test_data_none_means_no_data_member(self):
-        error = InvalidParams(data={"a": 1})
+        error = InvalidParamsError(data={"a": 1})
         error.data = None
         self.assertNotIn("data", error._data)
 
@@ -123,8 +139,8 @@ class TestConstructor(unittest.TestCase):
 class TestPicklingAndCopy(unittest.TestCase):
     def test_roundtrip(self):
         errors = [
-            InvalidParams("bad", data={"a": 1}),
-            InsufficientFunds(),
+            InvalidParamsError("bad", data={"a": 1}),
+            InsufficientFundsError(),
             JSONRPCError("custom", code=7),
             JSONRPCDispatchException(4000, "dispatch", [1, 2]),
         ]
@@ -159,8 +175,10 @@ class TestRaisingFromMethods(unittest.TestCase):
         @self.dispatcher.add_method
         def withdraw(amount):
             if amount <= 0:
-                raise InvalidParams("amount must be positive", data={"amount": amount})
-            raise InsufficientFunds(data={"balance": 0})
+                raise InvalidParamsError(
+                    "amount must be positive", data={"amount": amount}
+                )
+            raise InsufficientFundsError(data={"balance": 0})
 
         @self.dispatcher.add_method
         def custom():

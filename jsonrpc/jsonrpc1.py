@@ -1,5 +1,6 @@
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse
-from .exceptions import JSONRPCError, JSONRPCInvalidRequestException
+from .errors import JSONRPCError
+from .exceptions import JSONRPCInvalidRequestException
 
 
 class JSONRPC10Request(JSONRPCBaseRequest):

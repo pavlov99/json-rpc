@@ -1,10 +1,10 @@
 from .dispatcher import Dispatcher
 from .errors import (
     InternalError,
-    InvalidParams,
-    InvalidRequest,
+    InvalidParamsError,
+    InvalidRequestError,
     JSONRPCError,
-    MethodNotFound,
+    MethodNotFoundError,
     ParseError,
     ServerError,
 )
@@ -13,11 +13,11 @@ from .manager import JSONRPCResponseManager
 __all__ = [
     "Dispatcher",
     "InternalError",
-    "InvalidParams",
-    "InvalidRequest",
+    "InvalidParamsError",
+    "InvalidRequestError",
     "JSONRPCError",
     "JSONRPCResponseManager",
-    "MethodNotFound",
+    "MethodNotFoundError",
     "ParseError",
     "ServerError",
     "dispatcher",

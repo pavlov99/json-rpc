@@ -2,20 +2,27 @@
 
 Methods raise these to return an error response::
 
-    from jsonrpc.errors import InvalidParams, JSONRPCError
+    from jsonrpc import errors
+
+    class InsufficientFundsError(errors.JSONRPCError):
+        CODE = 1001
+        MESSAGE = "Insufficient funds"
 
     @dispatcher.add_method
     def withdraw(amount):
         if amount <= 0:
-            raise InvalidParams("amount must be positive", data={"amount": amount})
-        ...
+            raise errors.InvalidParamsError(
+                "amount must be positive", data={"amount": amount}
+            )
+        raise InsufficientFundsError(data={"balance": 0})
 
-    class InsufficientFunds(JSONRPCError):
-        CODE = 1001
-        MESSAGE = "Insufficient funds"
+Naming: every class ends in ``Error`` (PEP 8). Importing the module, as
+above, avoids clashes with other ``ParseError`` / ``InternalError`` classes;
+the names are also importable from :mod:`jsonrpc`.
 
-The 1.x names (``JSONRPCInvalidParams``, ``JSONRPCDispatchException``, ...) in
-:mod:`jsonrpc.exceptions` are these same classes.
+The deprecated 1.x names (``JSONRPCInvalidParams``,
+``JSONRPCDispatchException``, ...) in :mod:`jsonrpc.exceptions` are these same
+classes.
 
 .. versionadded: 2.0
 """
@@ -27,10 +34,10 @@ from typing import Any, ClassVar, TypeVar, overload
 
 __all__ = [
     "InternalError",
-    "InvalidParams",
-    "InvalidRequest",
+    "InvalidParamsError",
+    "InvalidRequestError",
     "JSONRPCError",
-    "MethodNotFound",
+    "MethodNotFoundError",
     "ParseError",
     "ServerError",
 ]
@@ -194,21 +201,21 @@ class ParseError(JSONRPCError):
     MESSAGE = "Parse error"
 
 
-class InvalidRequest(JSONRPCError):
+class InvalidRequestError(JSONRPCError):
     """The JSON sent is not a valid Request object."""
 
     CODE = -32600
     MESSAGE = "Invalid Request"
 
 
-class MethodNotFound(JSONRPCError):
+class MethodNotFoundError(JSONRPCError):
     """The method does not exist or is not available."""
 
     CODE = -32601
     MESSAGE = "Method not found"
 
 
-class InvalidParams(JSONRPCError):
+class InvalidParamsError(JSONRPCError):
     """Invalid method parameters."""
 
     CODE = -32602

@@ -8,21 +8,30 @@ JSON-RPC Errors
 ---------------
 
 Errors are exceptions: raise one in a method and the manager returns it as the error
-response. They are defined in :mod:`jsonrpc.errors` and importable from :mod:`jsonrpc`.
+response. They are defined in :mod:`jsonrpc.errors`.
 
 .. code-block:: python
 
-    from jsonrpc import InvalidParams, JSONRPCError, dispatcher
+    from jsonrpc import Dispatcher, errors
 
-    class InsufficientFunds(JSONRPCError):
+    dispatcher = Dispatcher()
+
+    class InsufficientFundsError(errors.JSONRPCError):
         CODE = 1001
         MESSAGE = "Insufficient funds"
 
     @dispatcher.add_method
     def withdraw(amount):
         if amount <= 0:
-            raise InvalidParams("amount must be positive", data={"amount": amount})
-        raise InsufficientFunds(data={"balance": 0})
+            raise errors.InvalidParamsError(
+                "amount must be positive", data={"amount": amount}
+            )
+        raise InsufficientFundsError(data={"balance": 0})
+
+Every error class ends in ``Error``; name application errors the same way. Using
+``errors.ParseError`` rather than importing the bare name avoids clashes with other
+libraries' ``ParseError`` or ``InternalError``. The names are also importable from
+:mod:`jsonrpc`.
 
 JSON-RPC has several predefined errors, each with a reserved code. Application errors use
 codes outside -32768 to -32000.
@@ -54,8 +63,10 @@ Invalid params (-32602).
 ---------
 
 The names in :mod:`jsonrpc.exceptions` (``JSONRPCInvalidParams``, ``JSONRPCServerError``,
-...) are the same classes. ``JSONRPCDispatchException(code, message, data)`` still works
-and is a :class:`~jsonrpc.errors.JSONRPCError`.
+...) are deprecated aliases of the same classes, kept for all of 2.x.
+``JSONRPCDispatchException(code, message, data)`` still works and is a
+:class:`~jsonrpc.errors.JSONRPCError`. ``JSONRPCException``, which was a second base
+class, is now ``JSONRPCError``.
 
 .. versionchanged:: 2.0
    Errors are ``Exception`` subclasses and can be raised directly.

@@ -5,15 +5,15 @@ from collections.abc import Callable, Mapping, MutableMapping
 from typing import Any, ClassVar, TypeAlias
 
 from .base import JSONRPCBaseResponse
-from .errors import JSONRPCError
-from .exceptions import (
-    JSONRPCInvalidParams,
-    JSONRPCInvalidRequest,
-    JSONRPCInvalidRequestException,
-    JSONRPCMethodNotFound,
-    JSONRPCParseError,
-    JSONRPCServerError,
+from .errors import (
+    InvalidParamsError,
+    InvalidRequestError,
+    JSONRPCError,
+    MethodNotFoundError,
+    ParseError,
+    ServerError,
 )
+from .exceptions import JSONRPCInvalidRequestException
 from .jsonrpc import JSONRPCRequest
 from .jsonrpc1 import JSONRPC10Request, JSONRPC10Response
 from .jsonrpc2 import (
@@ -80,12 +80,12 @@ class JSONRPCResponseManager:
                 request_str = request_str.decode("utf-8")
             data = json.loads(request_str)
         except (TypeError, ValueError):  # incl. UnicodeDecodeError
-            return None, JSONRPC20Response(error=JSONRPCParseError()._data)
+            return None, JSONRPC20Response(error=ParseError()._data)
 
         try:
             request = JSONRPCRequest.from_data(data)
         except JSONRPCInvalidRequestException:
-            return None, JSONRPC20Response(error=JSONRPCInvalidRequest()._data)
+            return None, JSONRPC20Response(error=InvalidRequestError()._data)
 
         return request, None
 
@@ -178,9 +178,7 @@ class JSONRPCResponseManager:
             try:
                 method = dispatcher[request.method]
             except KeyError:
-                output = cls._make_response(
-                    request, error=JSONRPCMethodNotFound()._data
-                )
+                output = cls._make_response(request, error=MethodNotFoundError()._data)
             else:
                 # Copy, so that neither the request params nor the caller's
                 # context dict are modified, and each call in a batch gets
@@ -197,7 +195,7 @@ class JSONRPCResponseManager:
                             kwargs[context_arg] = call_context
                     result = method(*request.args, **kwargs)
                 except JSONRPCError as e:
-                    # Raised by the method: InvalidParams(...), an application
+                    # Raised by the method: InvalidParamsError(...), an application
                     # error class, JSONRPCDispatchException, ...
                     output = cls._make_response(request, error=e._data)
                 except Exception as e:
@@ -215,11 +213,11 @@ class JSONRPCResponseManager:
                         method, *request.args, **kwargs
                     ):
                         output = cls._make_response(
-                            request, error=JSONRPCInvalidParams(data=data)._data
+                            request, error=InvalidParamsError(data=data)._data
                         )
                     else:
                         output = cls._make_response(
-                            request, error=JSONRPCServerError(data=data)._data
+                            request, error=ServerError(data=data)._data
                         )
                 else:
                     output = cls._make_response(request, result=result)

@@ -3,11 +3,8 @@ import logging
 import math
 
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse, serializes
-from .exceptions import (
-    JSONRPCError,
-    JSONRPCInvalidRequest,
-    JSONRPCInvalidRequestException,
-)
+from .errors import InvalidRequestError, JSONRPCError
+from .exceptions import JSONRPCInvalidRequestException
 
 logger = logging.getLogger(__name__)
 
@@ -157,7 +154,7 @@ class JSONRPC20Request(JSONRPCBaseRequest):
                 requests.append(cls._from_element(d))
             except JSONRPCInvalidRequestException:
                 invalid.append(
-                    (position, JSONRPC20Response(error=JSONRPCInvalidRequest()._data))
+                    (position, JSONRPC20Response(error=InvalidRequestError()._data))
                 )
 
         batch = JSONRPC20BatchRequest(*requests)
