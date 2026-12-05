@@ -29,6 +29,13 @@
 	aliases of the same classes; JSONRPCException is now JSONRPCError,
 	JSONRPCInvalidRequestException is an InvalidRequestError, and
 	JSONRPCDispatchException is a JSONRPCError.
+	* ADD: jsonrpc.models (Call, Result, Failure, NO_ID) and jsonrpc.v2,
+	the JSON-RPC 2.0 wire format: parse() validates a deserialized
+	request or batch without raising, render() builds response objects
+	(#145). JSONRPCError.to_dict(). Not used by JSONRPCResponseManager
+	yet. It follows the specification exactly: "params": null and a
+	"jsonrpc" member other than "2.0" (e.g. "2") are Invalid Request;
+	1.x accepted both, and the 1.x API will keep doing so.
 	* REF: JSONRPCError arguments are (message, data, code). The 1.x
 	positional order JSONRPCError(code, message, data) still works and
 	emits a DeprecationWarning. A message passed to a predefined error

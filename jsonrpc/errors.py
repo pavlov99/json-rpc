@@ -175,6 +175,10 @@ class JSONRPCError(Exception):
     def __str__(self) -> str:
         return self.message
 
+    def to_dict(self) -> dict[str, Any]:
+        """The error object: ``code``, ``message`` and ``data`` if set."""
+        return dict(self._data)
+
     def __repr__(self) -> str:
         fields = ", ".join(f"{key}={value!r}" for key, value in self._data.items())
         return f"{type(self).__name__}({fields})"
