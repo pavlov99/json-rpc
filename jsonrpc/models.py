@@ -21,8 +21,9 @@ __all__ = ["NO_ID", "Call", "Failure", "Id", "NoId", "Reply", "Result", "Version
 
 Version: TypeAlias = Literal["1.0", "2.0"]
 
-#: A request id: a string, a number, or null.
-Id: TypeAlias = str | int | float | None
+#: A request id. JSON-RPC 2.0 allows a string, a number or null; JSON-RPC 1.0
+#: allows any JSON value ("This can be of any type").
+Id: TypeAlias = str | int | float | bool | list[Any] | dict[str, Any] | None
 
 
 class NoId:
