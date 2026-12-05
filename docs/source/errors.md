@@ -64,10 +64,11 @@ by params that don't fit the method's signature becomes `-32602 Invalid params`;
 `TypeError` raised inside the method is a server error.
 
 :::{warning}
-In the current version, a server error's `data` contains the exception's type, args and
-message, which may reveal internal details to clients. In 2.0 they won't be sent by default
-([#148](https://github.com/pavlov99/json-rpc/issues/148)). Until then, catch exceptions
-whose messages may contain internals and raise a `JSONRPCError` with a safe message.
+With `JSONRPCResponseManager`, a server error's `data` contains the exception's type, args
+and message, which may reveal internal details to clients. The {doc}`Server <server>`
+sends none; its `error_handler` decides what clients see. With `JSONRPCResponseManager`,
+catch exceptions whose messages may contain internals and raise a `JSONRPCError` with a
+safe message.
 :::
 
 ## 1.x names

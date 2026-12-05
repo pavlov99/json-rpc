@@ -14,13 +14,16 @@ Shared by both servers: plain functions, a custom name, and errors raised by a m
 
 ## Server with the standard library
 
-No dependencies at all: `http.server` receives the request, json-rpc handles it.
+No dependencies at all: `http.server` receives the request, and the 2.0
+{doc}`Server <server>` handles it.
 
 ```{literalinclude} ../../examples/stdlib_server.py
 :language: python
 ```
 
 ## Server with Werkzeug
+
+Using the 1.x API, `JSONRPCResponseManager`:
 
 ```{literalinclude} ../../examples/server.py
 :language: python

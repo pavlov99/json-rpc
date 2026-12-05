@@ -1,5 +1,21 @@
 2026-12-05  Kirill Pavlov <k@p99.io>
 
+	* ADD: jsonrpc.Server, the 2.0 server (#144, #147, #148, #173):
+	handle(payload) returns a Response(body, close); parse, dispatch and
+	render are public for custom transports. It binds params to each
+	method's signature before calling it (-32602 without running it),
+	sends no exception details to clients (they are logged),
+	error_handler(call, exc) maps exceptions to JSON-RPC errors, a reply
+	that can't be serialized becomes -32603 for its id, batches over
+	max_batch_size (default 100) get one -32600 and don't run, and
+	JSON-RPC 1.0 is opt-in (versions); an invalid 1.0 request closes the
+	connection, as the 1.0 specification requires.
+	* ADD: jsonrpc.serializers: the Serializer protocol and the strict
+	JSONSerializer, which rejects NaN and Infinity in requests (Parse
+	error) and in responses (Internal error).
+
+2026-12-05  Kirill Pavlov <k@p99.io>
+
 	* FIX: a result containing NaN, Infinity or -Infinity gets a -32603
 	Internal error response; it was sent as NaN / Infinity, which is not
 	valid JSON (#198). Responses are serialized with

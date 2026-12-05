@@ -77,6 +77,9 @@ See {doc}`errors`.
 
 ## Next
 
+- The 2.0 {doc}`Server <server>`: strict specification compliance, configurable
+  serialization and error handling.
+
 - A complete server and client, over Werkzeug or only the standard library:
   {doc}`examples`.
 - Django or Flask: {doc}`django`, {doc}`flask`.
