@@ -1,7 +1,7 @@
 from .manager import JSONRPCResponseManager
 from .dispatcher import Dispatcher
 
-__version = (1, 15, 2)
+__version = (1, 15, 3)
 
 __version__ = version = '.'.join(map(str, __version))
 __project__ = PROJECT = __name__

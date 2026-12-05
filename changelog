@@ -1,3 +1,22 @@
+2026-12-05  Kirill Pavlov <k@p99.io>
+
+	* REL: 1.15.3, bug fixes: invalid JSON-RPC 1.0 requests and NaN or
+	Infinity results no longer produce HTTP 500s or invalid JSON; see
+	the entries below.
+	* FIX: a result containing NaN, Infinity or -Infinity gets a -32603
+	Internal error response; it was sent as NaN / Infinity, which is not
+	valid JSON, and made a whole batch unparseable for strict JSON
+	clients (#198). Responses are serialized with
+	jsonrpc.utils.json_dumps (allow_nan=False), also in the Django and
+	Flask backends.
+	* FIX: a JSON-RPC 1.0 request whose params isn't an array (null, a
+	string, an object) or whose method isn't a string gets an Invalid
+	Request error instead of raising ValueError (HTTP 500 in the
+	backends) (#191).
+	* DOC: the documentation builds on Read the Docs again
+	(.readthedocs.yaml, Sphinx 9); the docs had not been rebuilt since
+	1.11.1.
+
 2026-11-29  Kirill Pavlov <k@p99.io>
 
 	* REL: 1.15.2, bug fixes for batches, JSON-RPC 1.0 notifications and
