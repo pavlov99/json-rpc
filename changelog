@@ -1,3 +1,10 @@
+2026-12-05  Kirill Pavlov <k@p99.io>
+
+	* FIX: a JSON-RPC 1.0 request whose params isn't an array or whose
+	method isn't a string gets an Invalid Request error instead of
+	raising ValueError (HTTP 500 in the backends) (#191). Also fixed on
+	1.x.
+
 2026-11-30  Kirill Pavlov <k@p99.io>
 
 	* REF: 2.0 development starts on master (2.0.0.dev0). BREAKING:
