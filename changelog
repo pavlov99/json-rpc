@@ -1,5 +1,13 @@
 2026-12-05  Kirill Pavlov <k@p99.io>
 
+	* DOC: documentation pages and README are Markdown (MyST), built with
+	Sphinx 9 and the Furo theme; .readthedocs.yaml added, so Read the
+	Docs builds again (it last built 1.11.1). A CI job builds the docs
+	with warnings as errors. Dispatcher docstrings use Google style with
+	doctested examples.
+
+2026-12-05  Kirill Pavlov <k@p99.io>
+
 	* FIX: a JSON-RPC 1.0 request whose params isn't an array or whose
 	method isn't a string gets an Invalid Request error instead of
 	raising ValueError (HTTP 500 in the backends) (#191). Also fixed on

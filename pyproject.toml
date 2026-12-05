@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "json-rpc"
 dynamic = ["version"]
 description = "JSON-RPC transport implementation"
-readme = "README.rst"
+readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE.txt"]
 authors = [{ name = "Kirill Pavlov", email = "k@p99.io" }]

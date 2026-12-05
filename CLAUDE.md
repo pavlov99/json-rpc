@@ -40,6 +40,14 @@ a `package` job that builds the sdist/wheel, runs `twine check` and tests the in
 wheel. The `1.x` branch keeps the old matrix (CPython 2.7, 3.6–3.14, PyPy 2.7/3.11). Keep
 dev/test dependencies minimal: the library itself has zero runtime dependencies.
 
+Docs: Markdown (MyST) pages in `docs/source/`, built with Sphinx and the Furo theme on Read the
+Docs (`.readthedocs.yaml`). `pip install -r docs/requirements.txt && make docs` builds them with
+warnings as errors, like the `docs (sphinx)` CI job. In Markdown pages, autodoc directives
+must be wrapped in a ```` ```{eval-rst} ```` block; otherwise their output appears as literal
+text without any warning (CI checks for this). Docstrings: Google style (napoleon), with
+examples as doctests (`jsonrpc/tests/test_docstrings.py` runs them). The `1.x` branch keeps
+its `.rst` docs.
+
 Typing: new modules must pass `mypy --strict`. 1.x modules that 2.0 replaces are listed in
 the `[[tool.mypy.overrides]]` block of `pyproject.toml`; remove a module from that list when
 it is rewritten. `git blame` skips formatting commits listed in `.git-blame-ignore-revs`.
