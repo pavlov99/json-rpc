@@ -45,8 +45,10 @@ Docs (`.readthedocs.yaml`). `pip install -r docs/requirements.txt && make docs` 
 warnings as errors, like the `docs (sphinx)` CI job. In Markdown pages, autodoc directives
 must be wrapped in a ```` ```{eval-rst} ```` block; otherwise their output appears as literal
 text without any warning (CI checks for this). Docstrings: Google style (napoleon), with
-examples as doctests (`jsonrpc/tests/test_docstrings.py` runs them). The `1.x` branch keeps
-its `.rst` docs.
+examples as doctests (`jsonrpc/tests/test_docstrings.py` runs them). `examples/*.py` and the
+README example are run by `jsonrpc/tests/test_examples.py`; the docs include the example
+files with `literalinclude`, so keep them working. Docs describe master: mark anything not
+yet implemented as *planned* with its issue link. The `1.x` branch keeps its `.rst` docs.
 
 Typing: new modules must pass `mypy --strict`. 1.x modules that 2.0 replaces are listed in
 the `[[tool.mypy.overrides]]` block of `pyproject.toml`; remove a module from that list when

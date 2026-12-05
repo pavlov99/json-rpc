@@ -24,18 +24,43 @@
 > Design: [docs/design/v2.md](https://github.com/pavlov99/json-rpc/blob/master/docs/design/v2.md). Roadmap, progress and ways to help: [#155 Roadmap: json-rpc 2.0 modernization](https://github.com/pavlov99/json-rpc/issues/155).
 > Feedback is very welcome.
 
-[JSON-RPC 2.0](https://www.jsonrpc.org/specification) and [JSON-RPC 1.0](https://www.jsonrpc.org/specification_v1) transport specification implementation.
-Has optional Django and Flask support. 300+ tests.
+A [JSON-RPC 2.0](https://www.jsonrpc.org/specification) and [JSON-RPC 1.0](https://www.jsonrpc.org/specification_v1) implementation for Python: no dependencies, and no transport of its own, so it works over HTTP, WebSockets, ZeroMQ, serial lines or anything else that carries bytes. Optional Django and Flask backends.
 
-## Features
+**Documentation:** <https://json-rpc.readthedocs.io> ([stable](https://json-rpc.readthedocs.io/en/stable/) for 1.15.x, [latest](https://json-rpc.readthedocs.io/en/latest/) for 2.0 in development)
 
-This implementation does not have any transport functionality realization, only protocol.
-Any client or server implementation is easy based on current code, but requires transport libraries, such as requests, gevent or zmq, see [examples](https://github.com/pavlov99/json-rpc/tree/master/examples).
+## Install
 
-- Vanilla Python, no dependencies.
-- 300+ tests for multiple edge cases.
-- Optional backend support for Django, Flask.
-- json-rpc 1.1 and 2.0 support.
+```bash
+pip install json-rpc
+```
+
+## Example
+
+```python
+from jsonrpc import Dispatcher, JSONRPCResponseManager, errors
+
+dispatcher = Dispatcher()
+
+
+@dispatcher.add_method
+def add(a, b):
+    return a + b
+
+
+@dispatcher.add_method
+def divide(a, b):
+    if b == 0:
+        raise errors.InvalidParamsError("b must not be 0")
+    return a / b
+
+
+response = JSONRPCResponseManager.handle(
+    '{"jsonrpc": "2.0", "method": "add", "params": [1, 2], "id": 1}', dispatcher
+)
+print(response.json)  # {"result": 3, "id": 1, "jsonrpc": "2.0"}
+```
+
+Your transport (a web framework, a socket, a queue) passes the request body to `handle` and sends back `response.json`. Complete servers and a client are in [examples/](https://github.com/pavlov99/json-rpc/tree/master/examples) and the [documentation](https://json-rpc.readthedocs.io/en/latest/examples.html).
 
 ## Python support
 
@@ -46,89 +71,11 @@ Any client or server implementation is easy based on current code, but requires 
 
 pip reads each release's `Requires-Python`, so older interpreters keep installing the latest 1.15.x release automatically.
 
-## Install
+## Development
 
 ```bash
-pip install json-rpc
-```
-
-## Tests
-
-### Quickstart
-
-Tests are an essential part of the library, as there are a lot of edge cases in the JSON-RPC standard. Run them with pytest; Django and Flask backend tests are skipped if those frameworks are not installed:
-
-```bash
-pip install pytest django flask
+pip install pytest django flask   # Django and Flask tests are skipped if missing
 make test
 ```
 
-The full matrix of Python versions runs in CI only; locally, testing with a single interpreter is enough.
-
-### Continuous integration
-
-This project uses [GitHub Actions](https://github.com/pavlov99/json-rpc/actions/workflows/tests.yml) for continuous integration, configured in `.github/workflows/tests.yml`. Every push to master and every pull request is tested on CPython 2.7 and 3.6–3.14, PyPy 2.7 and PyPy 3, each in its official Docker image. A separate job builds the sdist and wheel, validates them with `twine check`, and runs the test suite against the installed wheel.
-
-Each job installs the newest pytest, Django and Flask releases that still support that interpreter, so cross-Django and cross-Flask support follows what each Python version can run. The exact versions are printed in the "Show versions" step of every job.
-
-## Quickstart
-
-Server (uses [Werkzeug](https://werkzeug.palletsprojects.com/))
-
-```python
-from werkzeug.wrappers import Request, Response
-from werkzeug.serving import run_simple
-
-from jsonrpc import JSONRPCResponseManager, dispatcher
-
-
-@dispatcher.add_method
-def foobar(**kwargs):
-    return kwargs["foo"] + kwargs["bar"]
-
-
-@Request.application
-def application(request):
-    # Dispatcher is dictionary {<method_name>: callable}
-    dispatcher["echo"] = lambda s: s
-    dispatcher["add"] = lambda a, b: a + b
-
-    response = JSONRPCResponseManager.handle(request.data, dispatcher)
-    return Response(response.json, mimetype="application/json")
-
-
-if __name__ == "__main__":
-    run_simple("localhost", 4000, application)
-```
-
-Client (uses [requests](https://requests.readthedocs.io/))
-
-```python
-import requests
-import json
-
-
-def main():
-    url = "http://localhost:4000/jsonrpc"
-
-    # Example echo method
-    payload = {
-        "method": "echo",
-        "params": ["echome!"],
-        "jsonrpc": "2.0",
-        "id": 0,
-    }
-    response = requests.post(url, json=payload).json()
-
-    assert response["result"] == "echome!"
-    assert response["jsonrpc"]
-    assert response["id"] == 0
-
-
-if __name__ == "__main__":
-    main()
-```
-
-## Competitors
-
-There are [several libraries](https://en.wikipedia.org/wiki/JSON-RPC#Implementations) implementing JSON-RPC protocol. List below represents python libraries, none of the supports python3. tinyrpc looks better than others.
+CI ([GitHub Actions](https://github.com/pavlov99/json-rpc/actions/workflows/tests.yml)) runs the tests on CPython 3.10–3.14 and PyPy 3.10/3.11, plus ruff, `mypy --strict`, the documentation build, and the tests against the built wheel. The 1.x branch is tested on Python 2.7 and 3.6–3.14. Contributions are welcome: see the [roadmap](https://github.com/pavlov99/json-rpc/issues/155) and the [2.0 design](https://github.com/pavlov99/json-rpc/blob/master/docs/design/v2.md).

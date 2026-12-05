@@ -5,6 +5,12 @@
 	Docs builds again (it last built 1.11.1). A CI job builds the docs
 	with warnings as errors. Dispatcher docstrings use Google style with
 	doctested examples.
+	* DOC: documentation for 2.0: principles, a migration guide from 1.x,
+	errors, registering methods, Django and Flask guides updated to
+	current code, an API reference for the new modules, and the
+	changelog. The examples (shared methods, a standard-library server,
+	a Werkzeug server, a requests client) are tested end to end, as is
+	the README example.
 
 2026-12-05  Kirill Pavlov <k@p99.io>
 
