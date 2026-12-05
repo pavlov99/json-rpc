@@ -78,7 +78,7 @@ class JSONRPCBaseResponse(JSONSerializable):
         if "result" not in kwargs and "error" not in kwargs:
             raise ValueError("Either result or error should be used")
 
-        self.request = None  # type: JSONRPCBaseRequest
+        self.request: JSONRPCBaseRequest | None = None
 
     @property
     def data(self):

@@ -6,6 +6,7 @@ from flask import Blueprint, Response, request
 
 from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager
+from ..manager import Response as JSONRPCResponse
 from ..utils import DatetimeDecimalEncoder, render_method_map
 
 logger = logging.getLogger(__name__)
@@ -56,19 +57,22 @@ class JSONRPCAPI:
                 content_type="text/plain",
             )
 
-        jsonrpc_request, response = JSONRPCResponseManager.parse_request(
+        jsonrpc_request, error = JSONRPCResponseManager.parse_request(
             self._get_request_str()
         )
+        response: JSONRPCResponse | None = error
         if jsonrpc_request is not None:
             response = JSONRPCResponseManager.handle_request(
                 jsonrpc_request, self.dispatcher
             )
 
+        body = ""  # notifications only: no body
         if response:
-            response.serialize = self._serialize
-            response = response.json
+            # Per-instance serializer; replaced by the 2.0 adapters (#171).
+            response.serialize = self._serialize  # type: ignore[assignment]
+            body = response.json
 
-        return Response(response, content_type="application/json")
+        return Response(body, content_type="application/json")
 
     def jsonrpc_map(self):
         """Map of json-rpc available calls.

@@ -25,11 +25,24 @@ pip install pytest django flask   # optional backends; their tests skip if missi
 make test                         # = DJANGO_SETTINGS_MODULE=... python -m pytest -q
 ```
 
-No tox: the interpreter matrix (CPython 2.7, 3.6–3.14, PyPy 2.7/3.11) runs only in GitHub
-Actions (`.github/workflows/tests.yml`), each in its official Docker image with the newest
-pytest/Django/Flask that support it. A `package` job builds the sdist/wheel, runs
-`twine check`, and tests the installed wheel. Keep dev/test dependencies minimal: the
-library itself has zero runtime dependencies.
+Lint and type checks (CI pins the versions):
+
+```bash
+pip install ruff==0.17.6 mypy==2.4.1
+ruff check . && ruff format --check .
+mypy                              # strict; settings in pyproject.toml
+```
+
+No tox: the interpreter matrix runs only in GitHub Actions (`.github/workflows/tests.yml`),
+each in its official Docker image with the newest pytest/Django/Flask that support it.
+On `master`: CPython 3.10–3.14, PyPy 3.10/3.11, plus `lint (ruff)`, `typecheck (mypy)` and
+a `package` job that builds the sdist/wheel, runs `twine check` and tests the installed
+wheel. The `1.x` branch keeps the old matrix (CPython 2.7, 3.6–3.14, PyPy 2.7/3.11). Keep
+dev/test dependencies minimal: the library itself has zero runtime dependencies.
+
+Typing: new modules must pass `mypy --strict`. 1.x modules that 2.0 replaces are listed in
+the `[[tool.mypy.overrides]]` block of `pyproject.toml`; remove a module from that list when
+it is rewritten. `git blame` skips formatting commits listed in `.git-blame-ignore-revs`.
 
 ## Layout
 
@@ -41,8 +54,7 @@ library itself has zero runtime dependencies.
 | `jsonrpc/jsonrpc1.py`, `jsonrpc2.py` | Request/Response models: `_data` dict + validating property setters + `.json` |
 | `jsonrpc/base.py` | Shared base request/response classes |
 | `jsonrpc/exceptions.py` | `JSONRPCError` (NOT an Exception) + subclasses with `CODE`/`MESSAGE`; `JSONRPCDispatchException` wraps one |
-| `jsonrpc/utils.py` | `JSONSerializable`, `DatetimeDecimalEncoder`, `is_invalid_params` heuristic |
-| `jsonrpc/six.py` | Vendored six (583 lines, ~30% of the package). Py2 compat only. |
+| `jsonrpc/utils.py` | `JSONSerializable`, `DatetimeDecimalEncoder`, `is_invalid_params` (signature bind), `render_method_map` |
 | `jsonrpc/backend/{django,flask}.py` | Framework adapters + `/map` docstring view |
 
 ## Known defects (reproduced)

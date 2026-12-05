@@ -301,7 +301,7 @@ class JSONRPC20BatchResponse:
 
     def __init__(self, *responses):
         self.responses = responses
-        self.request = None  # type: JSONRPC20BatchRequest
+        self.request: JSONRPC20BatchRequest | None = None
 
     @property
     def data(self):

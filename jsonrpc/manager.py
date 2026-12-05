@@ -1,7 +1,8 @@
 import copy
 import json
 import logging
-from typing import ClassVar
+from collections.abc import Callable, Mapping, MutableMapping
+from typing import Any, ClassVar, TypeAlias
 
 from .base import JSONRPCBaseResponse
 from .exceptions import (
@@ -14,15 +15,19 @@ from .exceptions import (
     JSONRPCServerError,
 )
 from .jsonrpc import JSONRPCRequest
-from .jsonrpc1 import JSONRPC10Response
+from .jsonrpc1 import JSONRPC10Request, JSONRPC10Response
 from .jsonrpc2 import (
     JSONRPC20BatchRequest,
     JSONRPC20BatchResponse,
+    JSONRPC20Request,
     JSONRPC20Response,
 )
 from .utils import is_invalid_params
 
 logger = logging.getLogger(__name__)
+
+Request: TypeAlias = JSONRPC10Request | JSONRPC20Request | JSONRPC20BatchRequest
+Response: TypeAlias = JSONRPC10Response | JSONRPC20Response | JSONRPC20BatchResponse
 
 
 class JSONRPCResponseManager:
@@ -45,15 +50,22 @@ class JSONRPCResponseManager:
     }
 
     @classmethod
-    def handle(cls, request_str, dispatcher, context=None):
+    def handle(
+        cls,
+        request_str: str | bytes,
+        dispatcher: Mapping[str, Callable[..., Any]],
+        context: MutableMapping[str, Any] | None = None,
+    ) -> Response | None:
         request, error = cls.parse_request(request_str)
-        if error is not None:
+        if request is None:
             return error
 
         return cls.handle_request(request, dispatcher, context)
 
     @classmethod
-    def parse_request(cls, request_str):
+    def parse_request(
+        cls, request_str: str | bytes
+    ) -> tuple[Request, None] | tuple[None, JSONRPC20Response]:
         """Parse a JSON-RPC request (single or batch) from str or bytes.
 
         :return tuple (request, error): the parsed request and None, or None
@@ -78,7 +90,12 @@ class JSONRPCResponseManager:
         return request, None
 
     @classmethod
-    def handle_request(cls, request, dispatcher, context=None):
+    def handle_request(
+        cls,
+        request: Request,
+        dispatcher: Mapping[str, Callable[..., Any]],
+        context: MutableMapping[str, Any] | None = None,
+    ) -> Response | None:
         """Handle request data.
 
         At this moment request has correct jsonrpc format.
@@ -100,7 +117,7 @@ class JSONRPCResponseManager:
 
         # notifications
         if not responses:
-            return
+            return None
 
         if isinstance(request, JSONRPC20BatchRequest):
             response = JSONRPC20BatchResponse(*responses)

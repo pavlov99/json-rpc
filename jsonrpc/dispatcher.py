@@ -5,13 +5,20 @@ For usage examples see :meth:`Dispatcher.add_method`
 """
 
 import functools
-from collections.abc import MutableMapping
+from collections.abc import Callable, Iterator, Mapping, MutableMapping
+from typing import Any, TypeVar, overload
+
+Method = Callable[..., Any]
+F = TypeVar("F", bound=Method)
 
 
-class Dispatcher(MutableMapping):
+class Dispatcher(MutableMapping[str, Method]):
     """Dictionary like object which maps method_name to method."""
 
-    def __init__(self, prototype=None):
+    method_map: dict[str, Method]
+    context_arg_for_method: dict[str, str]
+
+    def __init__(self, prototype: object = None) -> None:
         """Build method dispatcher.
 
         Parameters
@@ -28,45 +35,65 @@ class Dispatcher(MutableMapping):
         None
 
         """
-        self.method_map = dict()
-        self.context_arg_for_method = dict()
+        self.method_map = {}
+        self.context_arg_for_method = {}
 
         if prototype is not None:
             self.build_method_map(prototype)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: str) -> Method:
         return self.method_map[key]
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: str, value: Method) -> None:
         self.method_map[key] = value
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: str) -> None:
         del self.method_map[key]
         self.context_arg_for_method.pop(key, None)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.method_map)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         return iter(self.method_map)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(self.method_map)
 
-    def add_class(self, cls):
+    def add_class(self, cls: type) -> None:
         prefix = cls.__name__.lower() + "."
         self.build_method_map(cls(), prefix)
 
-    def add_object(self, obj):
+    def add_object(self, obj: object) -> None:
         prefix = obj.__class__.__name__.lower() + "."
         self.build_method_map(obj, prefix)
 
-    def add_dict(self, dict, prefix=""):
+    # The parameter name shadows the builtin; kept because callers may pass
+    # it by keyword.
+    def add_dict(self, dict: Mapping[str, Any], prefix: str = "") -> None:
         if prefix:
             prefix += "."
         self.build_method_map(dict, prefix)
 
-    def add_method(self, f=None, name=None, context_arg=None):
+    @overload
+    def add_method(
+        self, f: F, name: str | None = None, context_arg: str | None = None
+    ) -> F: ...
+
+    @overload
+    def add_method(
+        self,
+        f: None = None,
+        name: str | None = None,
+        context_arg: str | None = None,
+    ) -> Callable[[F], F]: ...
+
+    def add_method(
+        self,
+        f: F | None = None,
+        name: str | None = None,
+        context_arg: str | None = None,
+    ) -> F | Callable[[F], F]:
         """Add a method to the dispatcher.
 
         Parameters
@@ -113,7 +140,8 @@ class Dispatcher(MutableMapping):
                 print(context)
 
         """
-        if (name or context_arg) and not f:
+        if f is None:
+            # Used as @add_method(name=..., context_arg=...).
             return functools.partial(
                 self.add_method, name=name, context_arg=context_arg
             )
@@ -124,7 +152,7 @@ class Dispatcher(MutableMapping):
             self.context_arg_for_method[name] = context_arg
         return f
 
-    def build_method_map(self, prototype, prefix=""):
+    def build_method_map(self, prototype: object, prefix: str = "") -> None:
         """Add prototype methods to the dispatcher.
 
         Parameters
@@ -139,13 +167,15 @@ class Dispatcher(MutableMapping):
             Prefix of methods
 
         """
-        if not isinstance(prototype, dict):
-            prototype = dict(
-                (method, getattr(prototype, method))
-                for method in dir(prototype)
-                if not method.startswith("_")
-            )
+        if isinstance(prototype, dict):
+            methods: dict[str, Any] = prototype
+        else:
+            methods = {
+                attr: getattr(prototype, attr)
+                for attr in dir(prototype)
+                if not attr.startswith("_")
+            }
 
-        for attr, method in prototype.items():
+        for attr, method in methods.items():
             if callable(method):
                 self[prefix + attr] = method

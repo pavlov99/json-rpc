@@ -12,7 +12,7 @@ from django.conf import settings
 from django.http import HttpResponse, HttpResponseNotAllowed
 
 from ..dispatcher import Dispatcher
-from ..manager import JSONRPCResponseManager
+from ..manager import JSONRPCResponseManager, Response
 from ..utils import DatetimeDecimalEncoder, render_method_map
 
 logger = logging.getLogger(__name__)
@@ -55,7 +55,8 @@ class JSONRPCAPI:
         if request.method != "POST":
             return HttpResponseNotAllowed(["POST"])
 
-        jsonrpc_request, response = JSONRPCResponseManager.parse_request(request.body)
+        jsonrpc_request, error = JSONRPCResponseManager.parse_request(request.body)
+        response: Response | None = error
         if jsonrpc_request is not None:
             requests = getattr(jsonrpc_request, "requests", [jsonrpc_request])
             for jsonrpc_req in requests:
@@ -65,13 +66,13 @@ class JSONRPCAPI:
                 jsonrpc_request, self.dispatcher
             )
 
+        body = ""  # notifications only: no body
         if response:
-            response.serialize = response_serialize
-            response = response.json
-        else:
-            response = ""  # notifications only: no body (was "None")
+            # Per-instance serializer; replaced by the 2.0 adapters (#171).
+            response.serialize = response_serialize  # type: ignore[assignment]
+            body = response.json
 
-        return HttpResponse(response, content_type="application/json")
+        return HttpResponse(body, content_type="application/json")
 
     def jsonrpc_map(self, request):
         """Map of json-rpc available calls.
