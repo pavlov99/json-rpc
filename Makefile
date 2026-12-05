@@ -8,6 +8,11 @@ help:
 test:
 	DJANGO_SETTINGS_MODULE=jsonrpc.tests.test_backend_django.settings python -m pytest -q
 
+.PHONY: docs
+# target: docs - Build the documentation into docs/_build/html (pip install -r docs/requirements.txt)
+docs:
+	python -m sphinx -W --keep-going -b html docs/source docs/_build/html
+
 .PHONY: clean
 # target: clean - Display callable targets
 clean:

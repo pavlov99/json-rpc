@@ -19,21 +19,16 @@ class Dispatcher(MutableMapping[str, Method]):
     context_arg_for_method: dict[str, str]
 
     def __init__(self, prototype: object = None) -> None:
-        """Build method dispatcher.
+        """Build a method dispatcher.
 
-        Parameters
-        ----------
-        prototype : object or dict, optional
-            Initial method mapping.
+        Args:
+            prototype: Initial methods: a dict of name to callable, or an
+                object whose public methods are added.
 
-        Examples
-        --------
-
-        Init object with method dictionary.
-
-        >>> Dispatcher({"sum": lambda a, b: a + b})
-        None
-
+        Example:
+            >>> d = Dispatcher({"sum": lambda a, b: a + b})
+            >>> d["sum"](1, 2)
+            3
         """
         self.method_map = {}
         self.context_arg_for_method = {}
@@ -96,49 +91,46 @@ class Dispatcher(MutableMapping[str, Method]):
     ) -> F | Callable[[F], F]:
         """Add a method to the dispatcher.
 
-        Parameters
-        ----------
-        f : callable
-            Callable to be added.
-        name : str, optional
-            Name to register (the default is function **f** name)
-        context_arg : str, optional
-            Name to specify the function's argument which will receive
-            context data
+        Works as a plain call and as a decorator, with or without arguments.
+        As a decorator it returns the function unchanged.
 
-        Notes
-        -----
-        When used as a decorator keeps callable object unmodified.
+        Args:
+            f: Callable to add.
+            name: Name to register; defaults to the function's ``__name__``.
+            context_arg: Name of the function's argument that receives the
+                ``context`` passed to ``JSONRPCResponseManager.handle``.
 
-        Examples
-        --------
+        Examples:
+            As a call:
 
-        Use as method
+            >>> d = Dispatcher()
+            >>> add = d.add_method(lambda a, b: a + b, name="sum")
+            >>> d["sum"](1, 2)
+            3
 
-        >>> d = Dispatcher()
-        >>> d.add_method(lambda a, b: a + b, name="sum")
-        <function __main__.<lambda>>
+            As a decorator:
 
-        Or use as decorator
+            >>> @d.add_method
+            ... def echo(value):
+            ...     return value
+            >>> "echo" in d
+            True
 
-        >>> d = Dispatcher()
-        >>> @d.add_method
-            def mymethod(*args, **kwargs):
-                print(args, kwargs)
+            Under a different name:
 
-        Or use as a decorator with a different function name
-        >>> d = Dispatcher()
-        >>> @d.add_method(name="my.method")
-            def mymethod(*args, **kwargs):
-                print(args, kwargs)
+            >>> @d.add_method(name="math.mul")
+            ... def mul(a, b):
+            ...     return a * b
+            >>> d["math.mul"](2, 3)
+            6
 
-        Or use as a decorator that specifies a context argument name (used by
-        JSONRPCResponseManager to add optional context to the method call)
-        >>> d = Dispatcher()
-        >>> @d.add_method(context_arg="context")
-            def mymethod(context):
-                print(context)
+            With a context argument:
 
+            >>> @d.add_method(context_arg="context")
+            ... def whoami(context):
+            ...     return context["user"]
+            >>> d.context_arg_for_method["whoami"]
+            'context'
         """
         if f is None:
             # Used as @add_method(name=..., context_arg=...).
