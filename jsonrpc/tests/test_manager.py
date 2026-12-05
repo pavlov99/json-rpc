@@ -133,6 +133,18 @@ class TestJSONRPCResponseManager(unittest.TestCase):
         with self.assertRaises(JSONRPCInvalidRequestException):
             JSONRPC20Request.from_data([])
 
+    def test_rpc10_invalid_method_or_params_is_invalid_request(self):
+        # Used to raise ValueError from handle() (HTTP 500 in the backends).
+        for req in (
+            '{"method": "add", "params": null, "id": 1}',
+            '{"method": "add", "params": "x", "id": 1}',
+            '{"method": "add", "params": {}, "id": 1}',
+            '{"method": 1, "params": [], "id": 1}',
+        ):
+            response = JSONRPCResponseManager.handle(req, self.dispatcher)
+            self.assertEqual(response.error["code"], -32600, req)
+            self.assertIsNone(response._id, req)
+
     def test_rpc10_notification_null_id(self):
         # #176: used to raise "id could not be null for JSON-RPC1.0 Response".
         self.long_time_method.reset_mock()
