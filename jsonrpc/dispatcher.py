@@ -99,21 +99,23 @@ class Dispatcher(MutableMapping):
 
         >>> d = Dispatcher()
         >>> @d.add_method
-            def mymethod(*args, **kwargs):
-                print(args, kwargs)
+        ... def mymethod(*args, **kwargs):
+        ...     print(args, kwargs)
 
         Or use as a decorator with a different function name
+
         >>> d = Dispatcher()
         >>> @d.add_method(name="my.method")
-            def mymethod(*args, **kwargs):
-                print(args, kwargs)
+        ... def mymethod(*args, **kwargs):
+        ...     print(args, kwargs)
 
         Or use as a decorator that specifies a context argument name (used by
         JSONRPCResponseManager to add optional context to the method call)
+
         >>> d = Dispatcher()
         >>> @d.add_method(context_arg="context")
-            def mymethod(context):
-                print(context)
+        ... def mymethod(context):
+        ...     print(context)
 
         """
         if (name or context_arg) and not f:
