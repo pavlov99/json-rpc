@@ -17,6 +17,17 @@ def html_escape(s: str) -> str:
     return html.escape(s, quote=True)
 
 
+def json_dumps(obj: Any, **kwargs: Any) -> str:
+    """``json.dumps`` for responses: NaN and Infinity raise ValueError.
+
+    Python's ``json.dumps`` writes them as ``NaN`` / ``Infinity`` by default,
+    which is not valid JSON (#198). Raising lets the response's
+    serialization fallback send an Internal error instead.
+    """
+    kwargs.setdefault("allow_nan", False)
+    return json.dumps(obj, **kwargs)
+
+
 class JSONSerializable(ABC):
     """Common functionality for json serializable objects."""
 

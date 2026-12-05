@@ -24,11 +24,12 @@ framework. Framework support lives in small, optional adapters.
   exceptions in methods and results that can't be serialized all become JSON-RPC error
   responses, never an HTTP 500. (The one exception is the specification's own: an invalid
   JSON-RPC 1.0 request closes the connection.)
-- Ids that aren't valid JSON, such as `NaN`, are rejected.
+- Responses are always valid JSON: ids such as `NaN` are rejected, and a result containing
+  `NaN` or `Infinity`, which Python's `json` module would write as invalid literals, becomes
+  `-32603 Internal error`.
 - *(planned)* Internal exception details are not sent to clients unless enabled
   ([#148](https://github.com/pavlov99/json-rpc/issues/148)); request and batch sizes are
-  limited, and results that aren't valid JSON, such as `NaN`, are rejected
-  ([#173](https://github.com/pavlov99/json-rpc/issues/173)).
+  limited ([#173](https://github.com/pavlov99/json-rpc/issues/173)).
 
 ## Errors are exceptions
 

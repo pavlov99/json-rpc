@@ -1,5 +1,13 @@
 2026-12-05  Kirill Pavlov <k@p99.io>
 
+	* FIX: a result containing NaN, Infinity or -Infinity gets a -32603
+	Internal error response; it was sent as NaN / Infinity, which is not
+	valid JSON (#198). Responses are serialized with
+	jsonrpc.utils.json_dumps (allow_nan=False), also in the Django and
+	Flask backends. Also fixed on 1.x.
+
+2026-12-05  Kirill Pavlov <k@p99.io>
+
 	* DOC: documentation pages and README are Markdown (MyST), built with
 	Sphinx 9 and the Furo theme; .readthedocs.yaml added, so Read the
 	Docs builds again (it last built 1.11.1). A CI job builds the docs

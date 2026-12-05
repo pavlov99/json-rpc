@@ -5,7 +5,6 @@ try:
 except ImportError:
     from django.urls import re_path as url  # Django >=4.0
 
-import json
 import logging
 
 from django.conf import settings
@@ -13,14 +12,14 @@ from django.http import HttpResponse, HttpResponseNotAllowed
 
 from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager, Response
-from ..utils import DatetimeDecimalEncoder, render_method_map
+from ..utils import DatetimeDecimalEncoder, json_dumps, render_method_map
 
 logger = logging.getLogger(__name__)
 
 
 def response_serialize(obj):
     """Serializes response's data object to JSON."""
-    return json.dumps(obj, cls=DatetimeDecimalEncoder)
+    return json_dumps(obj, cls=DatetimeDecimalEncoder)
 
 
 class JSONRPCAPI:
