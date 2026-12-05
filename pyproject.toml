@@ -71,14 +71,12 @@ ignore_missing_imports = true
 # 1.x modules that 2.0 replaces (docs/design/v2.md, steps 2-7): checked,
 # but not required to be fully annotated. New modules are strict; remove a
 # module from this list when it is rewritten.
-#   exceptions                     -> step 2, #146
 #   base, jsonrpc, jsonrpc1/2      -> step 3, #145, #172
 #   manager                        -> steps 4-5, #144, #149
 #   backend.*                      -> step 7, #151, #171
 [[tool.mypy.overrides]]
 module = [
     "jsonrpc.base",
-    "jsonrpc.exceptions",
     "jsonrpc.jsonrpc",
     "jsonrpc.jsonrpc1",
     "jsonrpc.jsonrpc2",

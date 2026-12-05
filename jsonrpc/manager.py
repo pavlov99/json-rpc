@@ -5,8 +5,8 @@ from collections.abc import Callable, Mapping, MutableMapping
 from typing import Any, ClassVar, TypeAlias
 
 from .base import JSONRPCBaseResponse
+from .errors import JSONRPCError
 from .exceptions import (
-    JSONRPCDispatchException,
     JSONRPCInvalidParams,
     JSONRPCInvalidRequest,
     JSONRPCInvalidRequestException,
@@ -196,8 +196,10 @@ class JSONRPCResponseManager:
                             call_context["request"] = request
                             kwargs[context_arg] = call_context
                     result = method(*request.args, **kwargs)
-                except JSONRPCDispatchException as e:
-                    output = cls._make_response(request, error=e.error._data)
+                except JSONRPCError as e:
+                    # Raised by the method: InvalidParams(...), an application
+                    # error class, JSONRPCDispatchException, ...
+                    output = cls._make_response(request, error=e._data)
                 except Exception as e:
                     data = {
                         "type": e.__class__.__name__,

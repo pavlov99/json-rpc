@@ -53,7 +53,8 @@ it is rewritten. `git blame` skips formatting commits listed in `.git-blame-igno
 | `jsonrpc/jsonrpc.py` | `JSONRPCRequest.from_data`: picks 1.0 vs 2.0 by presence of `"jsonrpc"` key |
 | `jsonrpc/jsonrpc1.py`, `jsonrpc2.py` | Request/Response models: `_data` dict + validating property setters + `.json` |
 | `jsonrpc/base.py` | Shared base request/response classes |
-| `jsonrpc/exceptions.py` | `JSONRPCError` (NOT an Exception) + subclasses with `CODE`/`MESSAGE`; `JSONRPCDispatchException` wraps one |
+| `jsonrpc/errors.py` | 2.0 error hierarchy: `JSONRPCError(Exception)` + `ParseError`, `InvalidRequest`, `MethodNotFound`, `InvalidParams`, `InternalError`, `ServerError` (`CODE`/`MESSAGE` class constants). Methods raise them. |
+| `jsonrpc/exceptions.py` | 1.x names: aliases of the `errors` classes, `JSONRPCDispatchException` (a `JSONRPCError` subclass), `JSONRPCInvalidRequestException` (parse signal) |
 | `jsonrpc/utils.py` | `JSONSerializable`, `DatetimeDecimalEncoder`, `is_invalid_params` (signature bind), `render_method_map` |
 | `jsonrpc/backend/{django,flask}.py` | Framework adapters + `/map` docstring view |
 
@@ -123,8 +124,9 @@ Full design, decisions and open questions: `docs/design/v2.md`. Summary:
 - **Configurable server instance** holding registry, serializer (`dumps`/`loads` pluggable:
   json, orjson, simplejson, CBOR — #27, #94), `on_error` hook, and
   `expose_exception_details` (default False in 2.0).
-- **Single exception hierarchy**: error classes are `Exception` subclasses carrying
-  code/message/data, so users can `raise InvalidParams(...)` or define app errors (#40).
+- **Single exception hierarchy** (done, #146): error classes are `Exception` subclasses
+  carrying code/message/data, so users can `raise InvalidParams(...)` or define app errors
+  (#40). Arguments are `(message, data, code)`; the 1.x positional order is deprecated.
 - **Models** become frozen dataclasses; validation lives in `parse`, not property setters.
   A response is `Result` or `Failure` (two types); notifications use a `NO_ID` marker; `id`,
   not `_id`; batches are plain lists.
