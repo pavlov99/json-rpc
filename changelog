@@ -14,6 +14,11 @@
 	(#142).
 	* REF: code formatted with ruff format; ruff now also checks imports,
 	pyupgrade, bugbear and simplification rules (#142).
+	* ADD: type hints and a py.typed marker (PEP 561), so type checkers
+	use them. Dispatcher.add_method keeps the decorated function's
+	signature, with or without arguments. mypy --strict in CI (#142).
+	* FIX: @dispatcher.add_method() with empty parentheses works as a
+	decorator; it used to raise AttributeError.
 	* REF: remove jsonrpc.PROJECT and jsonrpc.__project__ (both were the
 	string "jsonrpc"). jsonrpc.__version__ stays; jsonrpc.version stays
 	for now and is deprecated in the compatibility layer (#149).

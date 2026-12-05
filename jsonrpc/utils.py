@@ -6,9 +6,13 @@ import html
 import inspect
 import json
 from abc import ABC, abstractmethod
+from collections.abc import Callable, Mapping
+from typing import Any, TypeVar
+
+T = TypeVar("T", bound="JSONSerializable")
 
 
-def html_escape(s):
+def html_escape(s: str) -> str:
     """Escape &, <, > and quotes for use in HTML."""
     return html.escape(s, quote=True)
 
@@ -20,11 +24,11 @@ class JSONSerializable(ABC):
     deserialize = staticmethod(json.loads)
 
     @abstractmethod
-    def json(self):
+    def json(self) -> Any:
         raise NotImplementedError()
 
     @classmethod
-    def from_json(cls, json_str):
+    def from_json(cls: type[T], json_str: str | bytes) -> T:
         data = cls.deserialize(json_str)
 
         if not isinstance(data, dict):
@@ -41,7 +45,7 @@ class DatetimeDecimalEncoder(json.JSONEncoder):
 
     """
 
-    def default(self, o):
+    def default(self, o: Any) -> Any:
         """Encode JSON.
 
         :return str: A JSON encoded string
@@ -56,7 +60,7 @@ class DatetimeDecimalEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, o)
 
 
-def render_method_map(dispatcher):
+def render_method_map(dispatcher: Mapping[str, Callable[..., Any]]) -> str:
     """HTML page listing the dispatcher's methods and their docstrings.
 
     Used by the Django and Flask ``/map`` views. Method names and docstrings
@@ -78,7 +82,7 @@ def render_method_map(dispatcher):
     )
 
 
-def is_invalid_params(func, *args, **kwargs):
+def is_invalid_params(func: Callable[..., Any], *args: Any, **kwargs: Any) -> bool:
     """Check, whether TypeError from func(*args, **kwargs) is due to params.
 
     Called after func(*args, **kwargs) raised TypeError. Returns True if the

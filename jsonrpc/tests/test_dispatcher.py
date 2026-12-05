@@ -38,6 +38,17 @@ class TestDispatcher(unittest.TestCase):
         self.assertIn("add", d)
         self.assertEqual(d["add"](1, 1), 2)
 
+    def test_add_method_empty_parentheses(self):
+        # Used to raise AttributeError ('NoneType' has no attribute __name__).
+        d = Dispatcher()
+
+        @d.add_method()
+        def add(x, y):
+            return x + y
+
+        self.assertEqual(d["add"](1, 1), 2)
+        self.assertEqual(add(1, 2), 3)  # the decorator returns the function
+
     def test_add_method_with_name(self):
         d = Dispatcher()
 
