@@ -73,6 +73,22 @@ class TestDjangoBackend(TestCase):
         data = json.loads(response.content.decode('utf8'))
         self.assertEqual(data['result'], json_data['params'][0])
 
+    def test_nan_result_is_valid_json(self):
+        # #198: used to send {"result": NaN}, which is not valid JSON.
+        def reject(name):
+            raise ValueError(name)
+
+        @api.dispatcher.add_method
+        def nan_result(request):
+            return float("nan")
+
+        response = self.client.post('', json.dumps({
+            "id": "0", "jsonrpc": "2.0", "method": "nan_result",
+        }), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode('utf8'), parse_constant=reject)
+        self.assertEqual(data["error"]["code"], -32603)
+
     def test_unserializable_result_is_json_rpc_error(self):
         # #139 / #46: used to raise TypeError, i.e. HTTP 500.
         @api.dispatcher.add_method

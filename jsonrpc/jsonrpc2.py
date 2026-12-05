@@ -9,6 +9,7 @@ from .exceptions import (
     JSONRPCInvalidRequestException,
 )
 from .base import JSONRPCBaseRequest, JSONRPCBaseResponse, serializes
+from .utils import json_dumps
 
 logger = logging.getLogger(__name__)
 
@@ -297,7 +298,7 @@ class JSONRPC20BatchResponse(object):
 
     JSONRPC_VERSION = "2.0"
 
-    serialize = staticmethod(json.dumps)
+    serialize = staticmethod(json_dumps)  # no NaN or Infinity (#198)
 
     def __init__(self, *responses):
         self.responses = responses
