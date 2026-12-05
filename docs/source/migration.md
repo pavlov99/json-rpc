@@ -71,6 +71,8 @@ Behavior changes:
   `AttributeError`.
 - A JSON-RPC 1.0 request whose `params` isn't an array, or whose `method` isn't a string,
   gets `-32600 Invalid Request`; it raised `ValueError` (HTTP 500). Also fixed in 1.15.x.
+- A result containing `NaN`, `Infinity` or `-Infinity` gets `-32603 Internal error`; it was
+  sent as `NaN` / `Infinity`, which is not valid JSON. Also fixed in 1.15.x.
 
 ## Specification compliance
 

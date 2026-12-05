@@ -1,4 +1,3 @@
-import json
 import logging
 from uuid import uuid4
 
@@ -7,7 +6,7 @@ from flask import Blueprint, Response, request
 from ..dispatcher import Dispatcher
 from ..manager import JSONRPCResponseManager
 from ..manager import Response as JSONRPCResponse
-from ..utils import DatetimeDecimalEncoder, render_method_map
+from ..utils import DatetimeDecimalEncoder, json_dumps, render_method_map
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +90,7 @@ class JSONRPCAPI:
 
     @staticmethod
     def _serialize(s):
-        return json.dumps(s, cls=DatetimeDecimalEncoder)
+        return json_dumps(s, cls=DatetimeDecimalEncoder)
 
 
 api = JSONRPCAPI()

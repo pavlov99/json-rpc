@@ -54,7 +54,7 @@ writing `errors.ParseError` avoids clashes with other libraries' `ParseError` or
 | `InvalidRequestError` | -32600 | Invalid Request | The JSON is not a valid request object. |
 | `MethodNotFoundError` | -32601 | Method not found | No method with that name is registered. |
 | `InvalidParamsError` | -32602 | Invalid params | The params don't match the method's signature, or the method raised it. |
-| `InternalError` | -32603 | Internal error | The response could not be serialized. |
+| `InternalError` | -32603 | Internal error | The response could not be serialized, e.g. a result containing `NaN`. |
 | `ServerError` | -32000 | Server error | Any other exception raised by a method. |
 
 ## Exceptions you don't handle
