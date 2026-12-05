@@ -1,6 +1,6 @@
 import logging
 
-from .exceptions import JSONRPCInternalError
+from .errors import InternalError
 from .utils import JSONSerializable
 
 logger = logging.getLogger(__name__)
@@ -138,4 +138,4 @@ class JSONRPCBaseResponse(JSONSerializable):
             if serializes(serialize, safe):
                 return safe
 
-        return type(self)(error=JSONRPCInternalError()._data, _id=self._id).data
+        return type(self)(error=InternalError()._data, _id=self._id).data

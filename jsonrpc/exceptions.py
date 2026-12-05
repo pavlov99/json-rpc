@@ -1,174 +1,91 @@
-"""JSON-RPC Exceptions."""
+"""JSON-RPC exceptions: deprecated 1.x names.
 
-import json
+The error classes are defined in :mod:`jsonrpc.errors`; use those names in new
+code. The names here are the same classes (``JSONRPCInvalidParams is
+InvalidParamsError``), so ``except`` clauses and ``isinstance`` checks work with
+either name. They are kept for all of 2.x and removed in 3.0.
+
+=================================  ======================================
+1.x name                           Use instead
+=================================  ======================================
+``JSONRPCError``                   ``jsonrpc.errors.JSONRPCError``
+``JSONRPCException``               ``jsonrpc.errors.JSONRPCError``
+``JSONRPCParseError``              ``jsonrpc.errors.ParseError``
+``JSONRPCInvalidRequest``          ``jsonrpc.errors.InvalidRequestError``
+``JSONRPCMethodNotFound``          ``jsonrpc.errors.MethodNotFoundError``
+``JSONRPCInvalidParams``           ``jsonrpc.errors.InvalidParamsError``
+``JSONRPCInternalError``           ``jsonrpc.errors.InternalError``
+``JSONRPCServerError``             ``jsonrpc.errors.ServerError``
+``JSONRPCDispatchException``       ``jsonrpc.errors.JSONRPCError`` (or a subclass)
+=================================  ======================================
+
+.. versionchanged: 2.0
+  Error classes are Exception subclasses and can be raised directly.
+  JSONRPCException, which was a second base class, is now JSONRPCError.
+"""
+
+from typing import Any
+
+from .errors import (
+    InternalError,
+    InvalidParamsError,
+    InvalidRequestError,
+    JSONRPCError,
+    MethodNotFoundError,
+    ParseError,
+    ServerError,
+)
+
+__all__ = [
+    "JSONRPCDispatchException",
+    "JSONRPCError",
+    "JSONRPCException",
+    "JSONRPCInternalError",
+    "JSONRPCInvalidParams",
+    "JSONRPCInvalidRequest",
+    "JSONRPCInvalidRequestException",
+    "JSONRPCMethodNotFound",
+    "JSONRPCParseError",
+    "JSONRPCServerError",
+]
+
+JSONRPCException = JSONRPCError
+JSONRPCParseError = ParseError
+JSONRPCInvalidRequest = InvalidRequestError
+JSONRPCMethodNotFound = MethodNotFoundError
+JSONRPCInvalidParams = InvalidParamsError
+JSONRPCInternalError = InternalError
+JSONRPCServerError = ServerError
 
 
-class JSONRPCError:
-    """Error for JSON-RPC communication.
+class JSONRPCInvalidRequestException(InvalidRequestError):
+    """Raised by the 1.x request parsers for an invalid request.
 
-    When a rpc call encounters an error, the Response Object MUST contain the
-    error member with a value that is a Object with the following members:
-
-    Parameters
-    ----------
-    code: int
-        A Number that indicates the error type that occurred.
-        This MUST be an integer.
-        The error codes from and including -32768 to -32000 are reserved for
-        pre-defined errors. Any code within this range, but not defined
-        explicitly below is reserved for future use. The error codes are nearly
-        the same as those suggested for XML-RPC at the following
-        url: http://xmlrpc-epi.sourceforge.net/specs/rfc.fault_codes.php
-
-    message: str
-        A String providing a short description of the error.
-        The message SHOULD be limited to a concise single sentence.
-
-    data: int or str or dict or list, optional
-        A Primitive or Structured value that contains additional
-        information about the error.
-        This may be omitted.
-        The value of this member is defined by the Server (e.g. detailed error
-        information, nested errors etc.).
-
+    .. versionchanged: 2.0
+      An InvalidRequestError (code -32600); the parser in 2.0 returns errors
+      instead of raising them.
     """
 
-    serialize = staticmethod(json.dumps)
-    deserialize = staticmethod(json.loads)
 
-    def __init__(self, code=None, message=None, data=None):
-        self._data = dict()
-        self.code = getattr(self.__class__, "CODE", code)
-        self.message = getattr(self.__class__, "MESSAGE", message)
-        self.data = data
+class JSONRPCDispatchException(JSONRPCError):
+    """Error raised by a method: ``JSONRPCDispatchException(code, message, data)``.
 
-    def __get_code(self):
-        return self._data["code"]
+    .. versionchanged: 2.0
+      A JSONRPCError itself; ``.error`` returns the exception. New code raises
+      ``JSONRPCError(message, data=..., code=...)`` or a subclass.
+    """
 
-    def __set_code(self, value):
-        if not isinstance(value, int):
-            raise ValueError("Error code should be integer")
-
-        self._data["code"] = value
-
-    code = property(__get_code, __set_code)
-
-    def __get_message(self):
-        return self._data["message"]
-
-    def __set_message(self, value):
-        if not isinstance(value, str):
-            raise ValueError("Error message should be string")
-
-        self._data["message"] = value
-
-    message = property(__get_message, __set_message)
-
-    def __get_data(self):
-        return self._data.get("data")
-
-    def __set_data(self, value):
-        if value is not None:
-            self._data["data"] = value
-
-    data = property(__get_data, __set_data)
-
-    @classmethod
-    def from_json(cls, json_str):
-        data = cls.deserialize(json_str)
-        return cls(code=data["code"], message=data["message"], data=data.get("data"))
+    def __init__(
+        self,
+        code: int | None = None,
+        message: str | None = None,
+        data: Any = None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(message=message, data=data, code=code)
 
     @property
-    def json(self):
-        return self.serialize(self._data)
-
-
-class JSONRPCParseError(JSONRPCError):
-    """Parse Error.
-
-    Invalid JSON was received by the server.
-    An error occurred on the server while parsing the JSON text.
-
-    """
-
-    CODE = -32700
-    MESSAGE = "Parse error"
-
-
-class JSONRPCInvalidRequest(JSONRPCError):
-    """Invalid Request.
-
-    The JSON sent is not a valid Request object.
-
-    """
-
-    CODE = -32600
-    MESSAGE = "Invalid Request"
-
-
-class JSONRPCMethodNotFound(JSONRPCError):
-    """Method not found.
-
-    The method does not exist / is not available.
-
-    """
-
-    CODE = -32601
-    MESSAGE = "Method not found"
-
-
-class JSONRPCInvalidParams(JSONRPCError):
-    """Invalid params.
-
-    Invalid method parameter(s).
-
-    """
-
-    CODE = -32602
-    MESSAGE = "Invalid params"
-
-
-class JSONRPCInternalError(JSONRPCError):
-    """Internal error.
-
-    Internal JSON-RPC error.
-
-    """
-
-    CODE = -32603
-    MESSAGE = "Internal error"
-
-
-class JSONRPCServerError(JSONRPCError):
-    """Server error.
-
-    Reserved for implementation-defined server-errors.
-
-    """
-
-    CODE = -32000
-    MESSAGE = "Server error"
-
-
-class JSONRPCException(Exception):
-    """JSON-RPC Exception."""
-
-    pass
-
-
-class JSONRPCInvalidRequestException(JSONRPCException):
-    """Request is not valid."""
-
-    pass
-
-
-class JSONRPCDispatchException(JSONRPCException):
-    """JSON-RPC Dispatch Exception.
-
-    Should be thrown in dispatch methods.
-
-    """
-
-    def __init__(self, code=None, message=None, data=None, *args, **kwargs):
-        super().__init__(args, kwargs)
-        self.error = JSONRPCError(code=code, data=data, message=message)
+    def error(self) -> JSONRPCError:
+        """The error object (1.x API); the exception itself."""
+        return self

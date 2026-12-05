@@ -19,6 +19,21 @@
 	signature, with or without arguments. mypy --strict in CI (#142).
 	* FIX: @dispatcher.add_method() with empty parentheses works as a
 	decorator; it used to raise AttributeError.
+	* ADD: one exception hierarchy in jsonrpc.errors (#146, #40):
+	JSONRPCError is an Exception, with ParseError, InvalidRequestError,
+	MethodNotFoundError, InvalidParamsError, InternalError and
+	ServerError (all names end in Error). Methods raise them to return
+	that error, e.g. raise errors.InvalidParamsError("amount must be
+	positive", data={...}); define application errors as subclasses with
+	CODE and MESSAGE. The 1.x names in jsonrpc.exceptions are deprecated
+	aliases of the same classes; JSONRPCException is now JSONRPCError,
+	JSONRPCInvalidRequestException is an InvalidRequestError, and
+	JSONRPCDispatchException is a JSONRPCError.
+	* REF: JSONRPCError arguments are (message, data, code). The 1.x
+	positional order JSONRPCError(code, message, data) still works and
+	emits a DeprecationWarning. A message passed to a predefined error
+	(e.g. JSONRPCInvalidParams(message="...")) is now used; 1.x ignored
+	it. Setting error.data = None removes the data member.
 	* REF: remove jsonrpc.PROJECT and jsonrpc.__project__ (both were the
 	string "jsonrpc"). jsonrpc.__version__ stays; jsonrpc.version stays
 	for now and is deprecated in the compatibility layer (#149).
