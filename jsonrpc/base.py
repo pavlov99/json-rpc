@@ -1,7 +1,7 @@
 import logging
 
 from .exceptions import JSONRPCInternalError
-from .utils import JSONSerializable
+from .utils import JSONSerializable, json_dumps
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +64,9 @@ class JSONRPCBaseRequest(JSONSerializable):
 class JSONRPCBaseResponse(JSONSerializable):
 
     """ Base class for JSON-RPC 1.0 and JSON-RPC 2.0 responses."""
+
+    # Responses must be valid JSON: no NaN or Infinity (#198).
+    serialize = staticmethod(json_dumps)
 
     def __init__(self, **kwargs):
         self.data = dict()

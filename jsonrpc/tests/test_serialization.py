@@ -9,6 +9,7 @@ import json
 import sys
 
 from ..dispatcher import Dispatcher
+from ..exceptions import JSONRPCDispatchException
 from ..manager import JSONRPCResponseManager
 from ..utils import DatetimeDecimalEncoder
 
@@ -116,3 +117,56 @@ class TestUnserializableResponses(unittest.TestCase):
     def test_serializable_response_unchanged(self):
         data = self.handle({"jsonrpc": "2.0", "method": "ok", "id": 1})
         self.assertEqual(data, {"jsonrpc": "2.0", "result": "ok", "id": 1})
+
+
+def strict_json(text):
+    """json.loads that rejects NaN and Infinity, like strict JSON parsers."""
+    def reject(name):
+        raise ValueError("invalid JSON constant %s" % name)
+    return json.loads(text, parse_constant=reject)
+
+
+class TestNonFiniteNumbers(unittest.TestCase):
+
+    """ NaN and Infinity are not valid JSON (#198)."""
+
+    def setUp(self):
+        self.dispatcher = Dispatcher()
+        self.dispatcher["nan"] = lambda: float("nan")
+        self.dispatcher["inf"] = lambda: {"x": [1, float("inf")]}
+        self.dispatcher["neg_inf"] = lambda: float("-inf")
+        self.dispatcher["ok"] = lambda: 1.5
+        self.dispatcher["error_data"] = lambda: raise_(
+            JSONRPCDispatchException(4000, "error", {"x": float("nan")}))
+
+    def handle(self, request):
+        response = JSONRPCResponseManager.handle(
+            json.dumps(request), self.dispatcher)
+        return strict_json(response.json)
+
+    def test_result_is_internal_error(self):
+        for method in ("nan", "inf", "neg_inf"):
+            data = self.handle({"jsonrpc": "2.0", "method": method, "id": 1})
+            self.assertEqual(data["error"], INTERNAL_ERROR, method)
+            self.assertEqual(data["id"], 1)
+
+    def test_finite_float_unchanged(self):
+        data = self.handle({"jsonrpc": "2.0", "method": "ok", "id": 1})
+        self.assertEqual(data["result"], 1.5)
+
+    def test_error_data(self):
+        data = self.handle({"jsonrpc": "2.0", "method": "error_data", "id": 1})
+        self.assertEqual(data["error"], INTERNAL_ERROR)
+
+    def test_batch_keeps_other_responses(self):
+        data = self.handle([
+            {"jsonrpc": "2.0", "method": "ok", "id": 1},
+            {"jsonrpc": "2.0", "method": "nan", "id": 2},
+        ])
+        self.assertEqual(data[0]["result"], 1.5)
+        self.assertEqual(data[1]["error"], INTERNAL_ERROR)
+
+    def test_jsonrpc10(self):
+        data = self.handle({"method": "nan", "params": [], "id": 1})
+        self.assertEqual(data, {"result": None, "error": INTERNAL_ERROR, "id": 1})
+

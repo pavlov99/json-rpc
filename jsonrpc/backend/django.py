@@ -9,11 +9,10 @@ except ImportError:
 
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseNotAllowed
-import json
 import logging
 
 from ..manager import JSONRPCResponseManager
-from ..utils import DatetimeDecimalEncoder, render_method_map
+from ..utils import DatetimeDecimalEncoder, json_dumps, render_method_map
 from ..dispatcher import Dispatcher
 
 
@@ -22,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 def response_serialize(obj):
     """ Serializes response's data object to JSON. """
-    return json.dumps(obj, cls=DatetimeDecimalEncoder)
+    return json_dumps(obj, cls=DatetimeDecimalEncoder)
 
 
 class JSONRPCAPI(object):
