@@ -1,76 +1,82 @@
 # Quickstart
 
-## Installation
-
-**Requirements:** **Python 2.6, 2.7**, **Python 3.x >= 3.2** or **PyPy**
-
-To install the latest released version of package:
+## Install
 
 ```bash
 pip install json-rpc
 ```
 
-## Integration
+This installs the latest release, 1.15.x. To try the 2.0 development version from these
+docs (Python 3.10+):
 
-Package is transport agnostic, integration depends on you framework. As an example we have server with [Werkzeug](https://werkzeug.palletsprojects.com/) and client with [requests](https://requests.readthedocs.io/).
+```bash
+pip install "json-rpc @ git+https://github.com/pavlov99/json-rpc"
+```
 
-Server
+## Register methods
+
+A {class}`~jsonrpc.dispatcher.Dispatcher` maps method names to Python callables:
 
 ```python
-from werkzeug.wrappers import Request, Response
-from werkzeug.serving import run_simple
+from jsonrpc import Dispatcher
 
-from jsonrpc import JSONRPCResponseManager, dispatcher
+dispatcher = Dispatcher()
 
 
 @dispatcher.add_method
-def foobar(**kwargs):
-    return kwargs["foo"] + kwargs["bar"]
+def add(a, b):
+    return a + b
 
 
-@Request.application
-def application(request):
-    # Dispatcher is dictionary {<method_name>: callable}
-    dispatcher["echo"] = lambda s: s
-    dispatcher["add"] = lambda a, b: a + b
-
-    response = JSONRPCResponseManager.handle(request.data, dispatcher)
-    return Response(response.json, mimetype="application/json")
-
-
-if __name__ == "__main__":
-    run_simple("localhost", 4000, application)
+@dispatcher.add_method(name="greet")
+def greeting(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
 ```
 
-Client
+Params sent as an array are passed positionally (`"params": [1, 2]` calls `add(1, 2)`);
+params sent as an object are passed by name (`"params": {"name": "Ada"}` calls
+`greeting(name="Ada")`). See {doc}`dispatcher` for other ways to register methods.
+
+## Handle requests
+
+json-rpc does no I/O. Your transport receives a request body and sends back what
+{meth}`JSONRPCResponseManager.handle <jsonrpc.manager.JSONRPCResponseManager.handle>`
+returns:
 
 ```python
-import requests
-import json
+from jsonrpc import JSONRPCResponseManager
 
 
-def main():
-    url = "http://localhost:4000/jsonrpc"
-    headers = {"content-type": "application/json"}
-
-    # Example echo method
-    payload = {
-        "method": "echo",
-        "params": ["echome!"],
-        "jsonrpc": "2.0",
-        "id": 0,
-    }
-    response = requests.post(url, data=json.dumps(payload), headers=headers).json()
-
-    assert response["result"] == "echome!"
-    assert response["jsonrpc"]
-    assert response["id"] == 0
-
-
-if __name__ == "__main__":
-    main()
+def on_request(body: bytes) -> str | None:
+    response = JSONRPCResponseManager.handle(body, dispatcher)
+    if response is None:
+        return None  # only notifications: send nothing (HTTP: 204)
+    return response.json
 ```
 
-Package ensures that request and response messages have correct format.
-Besides that it provides {class}`jsonrpc.manager.JSONRPCResponseManager` which handles server common cases, such as incorrect message format or invalid method parameters.
-Futher topics describe how to add methods to manager, how to handle custom exceptions and optional Django integration.
+`handle` never raises for client input: invalid JSON, invalid requests, unknown methods,
+wrong params and exceptions in methods all become JSON-RPC error responses. Over HTTP,
+error responses are sent with status 200; the error is in the body.
+
+## Return errors
+
+Raise one of the errors in {mod}`jsonrpc.errors`, or your own subclass:
+
+```python
+from jsonrpc import errors
+
+
+@dispatcher.add_method
+def divide(a, b):
+    if b == 0:
+        raise errors.InvalidParamsError("b must not be 0", data={"b": b})
+    return a / b
+```
+
+See {doc}`errors`.
+
+## Next
+
+- A complete server and client, over Werkzeug or only the standard library:
+  {doc}`examples`.
+- Django or Flask: {doc}`django`, {doc}`flask`.

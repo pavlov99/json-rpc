@@ -1,30 +1,21 @@
-"""Example of json-rpc usage with Wergzeug and requests.
+"""JSON-RPC server with Werkzeug: python examples/server.py
 
-NOTE: there are no Werkzeug and requests in dependencies of json-rpc.
-NOTE: server handles all url paths the same way (there are no different urls).
-
+Werkzeug is not a dependency of json-rpc: pip install werkzeug.
+Every URL path is handled the same way.
 """
 
+from methods import dispatcher
 from werkzeug.serving import run_simple
 from werkzeug.wrappers import Request, Response
 
-from jsonrpc import JSONRPCResponseManager, dispatcher
-
-
-@dispatcher.add_method
-def foobar(**kwargs):
-    return kwargs["foo"] + kwargs["bar"]
+from jsonrpc import JSONRPCResponseManager
 
 
 @Request.application
 def application(request):
-    # Dispatcher is dictionary {<method_name>: callable}
-    dispatcher["echo"] = lambda s: s
-    dispatcher["add"] = lambda a, b: a + b
-
-    response = JSONRPCResponseManager.handle(
-        request.get_data(cache=False, as_text=True), dispatcher
-    )
+    response = JSONRPCResponseManager.handle(request.get_data(), dispatcher)
+    if response is None:  # only notifications: nothing to send
+        return Response(status=204)
     return Response(response.json, mimetype="application/json")
 
 
