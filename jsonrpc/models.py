@@ -45,6 +45,7 @@ class NoId:
 #: The id of a notification: the request had no ``id`` member.
 NO_ID: Final = NoId()
 
+
 def _no_kwargs() -> Mapping[str, Any]:
     # A factory, not a shared default: Python 3.11 dataclasses reject
     # unhashable defaults such as MappingProxyType.

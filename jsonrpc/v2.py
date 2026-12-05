@@ -77,16 +77,19 @@ def _parse(data: Any) -> Call:
     if not isinstance(method, str):
         raise _Invalid('"method" must be a string')
 
-    params = data.get("params")
+    # "If present, parameters for the rpc call MUST be provided as a
+    # Structured value": an absent member means no params, but null (or any
+    # other non-structured value) is an Invalid Request.
     args: tuple[Any, ...] = ()
     kwargs: dict[str, Any] = {}
-    if isinstance(params, list):
-        args = tuple(params)
-    elif isinstance(params, dict):
-        kwargs = dict(params)
-    elif params is not None:
-        # "params": null is accepted as "no params", as in 1.x.
-        raise _Invalid('"params" must be an array or an object')
+    if "params" in data:
+        params = data["params"]
+        if isinstance(params, list):
+            args = tuple(params)
+        elif isinstance(params, dict):
+            kwargs = dict(params)
+        else:
+            raise _Invalid('"params" must be an array or an object')
 
     return Call(
         method=method,

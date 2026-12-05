@@ -185,7 +185,8 @@ class TestParseRequest(unittest.TestCase):
         self.assertFalse(v2.parse_request(request(id=None)).is_notification)
 
     def test_jsonrpc_member(self):
-        for value in ("1.0", 2.0, 2, None, ""):
+        # MUST be exactly "2.0" (1.x accepted any value, e.g. "2")
+        for value in ("1.0", "2", "2.0 ", 2.0, 2, None, ""):
             self.assertInvalid(request(jsonrpc=value))
         self.assertInvalid({"method": "m", "id": 1})
 
@@ -208,12 +209,13 @@ class TestParseRequest(unittest.TestCase):
         self.assertEqual((call.args, dict(call.kwargs)), ((1, [2]), {}))
         call = v2.parse_request(request(params={"a": 1}))
         self.assertEqual((call.args, dict(call.kwargs)), ((), {"a": 1}))
-        # null is accepted as "no params", as in 1.x
-        call = v2.parse_request(request(params=None))
+        call = v2.parse_request(request())  # member omitted: no params
         self.assertEqual((call.args, dict(call.kwargs)), ((), {}))
 
     def test_invalid_params(self):
-        for value in ("bar", 1, 1.5, True):
+        # If present, params MUST be a structured value: null is invalid
+        # (1.x accepted it as "no params").
+        for value in (None, "bar", 1, 1.5, True):
             self.assertInvalid(request(params=value))
 
     def test_kwargs_are_read_only_copies(self):
