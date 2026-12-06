@@ -94,7 +94,8 @@ The 2.0 API is {doc}`the Server <server>`.
 
 Available now: {doc}`server`. It is what `JSONRPCResponseManager` will be built on, with
 pluggable serializers, an `error_handler`, a batch limit, signatures checked before the
-call, and no exception details sent to clients.
+call, no exception details sent to clients, and `current_call()` instead of `context_arg`
+for a call's context.
 
 ## Planned
 
@@ -104,8 +105,6 @@ Still to come in 2.0, with deprecation warnings for the 1.x API they replace:
   behavior, including exception details in `error.data` (with a `DeprecationWarning`;
   the `Server` sends none) ([#149](https://github.com/pavlov99/json-rpc/issues/149)).
 - **Native asyncio** ([#150](https://github.com/pavlov99/json-rpc/issues/150)).
-- **`current_call()`** instead of `context_arg`
-  ([#170](https://github.com/pavlov99/json-rpc/issues/170)).
 - **WSGI and ASGI adapters**, with Django and Flask on top
   ([#171](https://github.com/pavlov99/json-rpc/issues/171),
   [#151](https://github.com/pavlov99/json-rpc/issues/151)); `/map` replaced by OpenRPC

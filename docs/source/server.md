@@ -44,6 +44,38 @@ For example, with only the standard library (this file is in
 :start-at: from http.server
 ```
 
+(call-context)=
+## Call context
+
+{func}`~jsonrpc.context.current_call` gives a method the call it is running for, and the
+transport's data for the request, without an extra argument:
+
+```python
+from jsonrpc import current_call
+
+
+@dispatcher.add_method
+def whoami():
+    return current_call().context["user"]
+
+
+response = server.handle(body, context={"user": request.user})
+```
+
+`current_call()` returns a {class}`~jsonrpc.context.CallContext` with the `method`, `args`,
+`kwargs` and `id` of the call, and the `context` passed to `handle`, read-only. It is set
+for each call, including each call in a batch, and in the `error_handler`; it works across
+threads. Outside a call it raises `LookupError`. To call such a method directly, for
+example in a test, use {func}`~jsonrpc.context.use_call`:
+
+```python
+from jsonrpc import use_call
+from jsonrpc.models import Call
+
+with use_call(Call("whoami"), context={"user": "ada"}):
+    assert whoami() == "ada"
+```
+
 ## Params
 
 Params are checked against the method's signature **before** the method runs. If they
@@ -133,7 +165,6 @@ is True.
 `handle` is three steps you can call yourself: {meth}`~jsonrpc.server.Server.parse`,
 {meth}`~jsonrpc.server.Server.dispatch` and {meth}`~jsonrpc.server.Server.render`.
 
-*(planned)* Async methods ([#150](https://github.com/pavlov99/json-rpc/issues/150)), a
-`current_call()` for the call's context
-([#170](https://github.com/pavlov99/json-rpc/issues/170)), and adapters for WSGI, ASGI,
-Django and Flask ([#171](https://github.com/pavlov99/json-rpc/issues/171)).
+*(planned)* Async methods ([#150](https://github.com/pavlov99/json-rpc/issues/150)), and
+adapters for WSGI, ASGI, Django and Flask that pass the framework's request as context
+([#171](https://github.com/pavlov99/json-rpc/issues/171)).

@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Any, TypeAlias
 
 from . import v1, v2
+from .context import use_call
 from .errors import (
     InternalError,
     InvalidParamsError,
@@ -145,12 +146,19 @@ class Server:
 
     # -- the whole request -------------------------------------------------
 
-    def handle(self, payload: bytes | str) -> Response:
-        """Handle a request; never raises on client input."""
+    def handle(
+        self, payload: bytes | str, context: Mapping[str, Any] | None = None
+    ) -> Response:
+        """Handle a request; never raises on client input.
+
+        ``context`` is the transport's data for this request, e.g.
+        ``{"request": request}``; methods read it through
+        :func:`~jsonrpc.context.current_call`.
+        """
         parsed = self.parse(payload)
         if isinstance(parsed, Failure) and parsed.version == "1.0":
             return Response(body=None, close=True)
-        return Response(body=self._render(self._answer(parsed)))
+        return Response(body=self._render(self._answer(parsed, context)))
 
     # -- the three steps ---------------------------------------------------
 
@@ -180,9 +188,11 @@ class Server:
             )
         return v2.parse(data)
 
-    def dispatch(self, parsed: Parsed) -> Replies:
+    def dispatch(
+        self, parsed: Parsed, context: Mapping[str, Any] | None = None
+    ) -> Replies:
         """Call the methods and return the replies (notifications excluded)."""
-        answers = self._answer(parsed)
+        answers = self._answer(parsed, context)
         if answers is None or isinstance(answers, tuple):
             return None if answers is None else answers[1]
         return [reply for _, reply in answers]
@@ -198,8 +208,18 @@ class Server:
 
     # -- calling methods ---------------------------------------------------
 
-    def call(self, call: Call) -> Reply | None:
-        """Run one call; None for a notification."""
+    def call(
+        self, call: Call, context: Mapping[str, Any] | None = None
+    ) -> Reply | None:
+        """Run one call; None for a notification.
+
+        :func:`~jsonrpc.context.current_call` returns this call while the
+        method and the ``error_handler`` run.
+        """
+        with use_call(call, context):
+            return self._run(call)
+
+    def _run(self, call: Call) -> Reply | None:
         try:
             value = self._invoke(call)
         except _Rejected as rejected:
@@ -287,16 +307,20 @@ class Server:
     def _fallback_version(self) -> Version:
         return "2.0" if "2.0" in self.versions else "1.0"
 
-    def _answer(self, parsed: Parsed) -> _Answer | list[_Answer] | None:
+    def _answer(
+        self, parsed: Parsed, context: Mapping[str, Any] | None
+    ) -> _Answer | list[_Answer] | None:
         if isinstance(parsed, list):
-            answers = [a for a in map(self._answer_one, parsed) if a is not None]
-            return answers or None
-        return self._answer_one(parsed)
+            answers = [self._answer_one(item, context) for item in parsed]
+            return [a for a in answers if a is not None] or None
+        return self._answer_one(parsed, context)
 
-    def _answer_one(self, item: Call | Failure) -> _Answer | None:
+    def _answer_one(
+        self, item: Call | Failure, context: Mapping[str, Any] | None
+    ) -> _Answer | None:
         if isinstance(item, Failure):
             return (None, item)
-        reply = self.call(item)
+        reply = self.call(item, context)
         return None if reply is None else (item.method, reply)
 
     def _render(self, answers: _Answer | list[_Answer] | None) -> bytes | None:

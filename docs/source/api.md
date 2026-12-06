@@ -25,6 +25,9 @@ New in 2.0; see {doc}`server`.
 
 .. automodule:: jsonrpc.serializers
    :members:
+
+.. automodule:: jsonrpc.context
+   :members:
 ```
 
 ## 2.0 wire formats and models

@@ -1,3 +1,4 @@
+from .context import CallContext, current_call, use_call
 from .dispatcher import Dispatcher
 from .errors import (
     InternalError,
@@ -13,6 +14,7 @@ from .serializers import JSONSerializer
 from .server import Response, Server
 
 __all__ = [
+    "CallContext",
     "Dispatcher",
     "InternalError",
     "InvalidParamsError",
@@ -25,7 +27,9 @@ __all__ = [
     "Response",
     "Server",
     "ServerError",
+    "current_call",
     "dispatcher",
+    "use_call",
 ]
 
 # A string literal, so the build reads it without importing the package.
