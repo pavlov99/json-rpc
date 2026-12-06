@@ -59,9 +59,9 @@ JSONRPCResponseManager.handle(body, dispatcher, context={"user": "ada"})
 ```
 
 :::{note}
-Planned for 2.0: a `current_call()` function that gives any method its call and transport
-context without an extra argument
-([#170](https://github.com/pavlov99/json-rpc/issues/170)). `context_arg` will keep working.
+`context_arg` is the 1.x way, used by `JSONRPCResponseManager`. With the 2.0
+{doc}`Server <server>`, methods call `current_call()` instead (see
+{ref}`call-context`). `context_arg` keeps working in 2.x.
 :::
 
 ## The global `jsonrpc.dispatcher`
