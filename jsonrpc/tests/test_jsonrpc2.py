@@ -42,14 +42,10 @@ class TestJSONRPC20Request(unittest.TestCase):
             JSONRPC20Request(**self.request_params)
 
     def test_method_validation_str_rpc_prefix(self):
-        """Test method SHOULD NOT starts with rpc."""
-        self.request_params.update({"method": "rpc."})
-        with self.assertRaises(ValueError):
-            JSONRPC20Request(**self.request_params)
-
-        self.request_params.update({"method": "rpc.test"})
-        with self.assertRaises(ValueError):
-            JSONRPC20Request(**self.request_params)
+        """rpc.* names are reserved for extensions, not invalid (#119)."""
+        for method in ("rpc.", "rpc.test", "rpc.discover"):
+            self.request_params.update({"method": method})
+            self.assertEqual(JSONRPC20Request(**self.request_params).method, method)
 
         self.request_params.update({"method": "rpccorrect"})
         JSONRPC20Request(**self.request_params)

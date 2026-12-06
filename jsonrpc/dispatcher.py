@@ -5,11 +5,34 @@ For usage examples see :meth:`Dispatcher.add_method`
 """
 
 import functools
+import warnings
 from collections.abc import Callable, Iterator, Mapping, MutableMapping
 from typing import Any, TypeVar, overload
 
 Method = Callable[..., Any]
+
+#: Method names starting with this are reserved by the JSON-RPC 2.0
+#: specification "for rpc-internal methods and extensions", such as
+#: OpenRPC's ``rpc.discover``; register them explicitly by name.
+RESERVED_PREFIX = "rpc."
 F = TypeVar("F", bound=Method)
+
+
+def _class_prefix(cls: type) -> str:
+    """The method prefix add_class and add_object derive from a class name."""
+    prefix = cls.__name__.lower() + "."
+    if prefix == RESERVED_PREFIX:
+        # A class named Rpc or RPC would put ordinary methods into the
+        # namespace the specification reserves; register extensions by name.
+        warnings.warn(
+            f"methods of {cls.__name__} are registered as {RESERVED_PREFIX}*, "
+            "which the JSON-RPC specification reserves for rpc-internal methods "
+            "and extensions; use add_dict(..., prefix=...) with another prefix, "
+            'or add_method(name="rpc....") for an extension',
+            UserWarning,
+            stacklevel=3,
+        )
+    return prefix
 
 
 class Dispatcher(MutableMapping[str, Method]):
@@ -56,11 +79,11 @@ class Dispatcher(MutableMapping[str, Method]):
         return repr(self.method_map)
 
     def add_class(self, cls: type) -> None:
-        prefix = cls.__name__.lower() + "."
+        prefix = _class_prefix(cls)
         self.build_method_map(cls(), prefix)
 
     def add_object(self, obj: object) -> None:
-        prefix = obj.__class__.__name__.lower() + "."
+        prefix = _class_prefix(type(obj))
         self.build_method_map(obj, prefix)
 
     # The parameter name shadows the builtin; kept because callers may pass

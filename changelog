@@ -1,5 +1,14 @@
 2026-12-06  Kirill Pavlov <k@p99.io>
 
+	* FIX: methods named rpc.* (reserved by the specification for
+	extensions such as OpenRPC's rpc.discover) can be registered and
+	called through JSONRPCResponseManager too; every rpc.* request used
+	to get -32600 Invalid Request, unregistered ones now get -32601
+	Method not found (#119). add_class and add_object warn when a class
+	named Rpc/RPC would register ordinary methods under rpc.
+
+2026-12-06  Kirill Pavlov <k@p99.io>
+
 	* ADD: jsonrpc.current_call() returns the call a method is running
 	for and the transport's context (Server.handle(payload,
 	context=...)), read-only; set for each call in a batch, in the
