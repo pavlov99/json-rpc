@@ -36,6 +36,21 @@ Dispatcher({"sum": sum})  # initial methods
 after creating an instance with no arguments; prefer `add_object` with an instance you
 created.
 
+## Reserved `rpc.*` names
+
+The JSON-RPC 2.0 specification reserves method names starting with `rpc.` "for
+rpc-internal methods and extensions", such as OpenRPC's `rpc.discover`. Register an
+extension by name:
+
+```python
+dispatcher.add_method(discover, name="rpc.discover")
+```
+
+Don't use the prefix for ordinary methods. `add_class` and `add_object` warn when a class
+named `Rpc` or `RPC` would put its methods under `rpc.`; pass them to `add_dict` with
+another prefix instead. A request for an unregistered `rpc.*` method gets
+`-32601 Method not found`.
+
 ## Params and signatures
 
 Params sent as an array are passed positionally, params sent as an object by name. If they

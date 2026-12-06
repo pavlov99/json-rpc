@@ -71,6 +71,9 @@ Behavior changes:
   `AttributeError`.
 - A JSON-RPC 1.0 request whose `params` isn't an array, or whose `method` isn't a string,
   gets `-32600 Invalid Request`; it raised `ValueError` (HTTP 500). Also fixed in 1.15.x.
+- Methods named `rpc.*` can be registered and called, for extensions such as OpenRPC's
+  `rpc.discover`. 1.x answered every `rpc.*` request with `-32600 Invalid Request`;
+  unregistered ones now get `-32601 Method not found`.
 - A result containing `NaN`, `Infinity` or `-Infinity` gets `-32603 Internal error`; it was
   sent as `NaN` / `Infinity`, which is not valid JSON. Also fixed in 1.15.x.
 

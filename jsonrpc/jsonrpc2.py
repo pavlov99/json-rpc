@@ -97,14 +97,9 @@ class JSONRPC20Request(JSONRPCBaseRequest):
         if not isinstance(value, str):
             raise ValueError("Method should be string")
 
-        if value.startswith("rpc."):
-            raise ValueError(
-                "Method names that begin with the word rpc followed by a "
-                + "period character (U+002E or ASCII 46) are reserved for "
-                + "rpc-internal methods and extensions and MUST NOT be used "
-                + "for anything else."
-            )
-
+        # "rpc." names are reserved for extensions such as OpenRPC's
+        # rpc.discover, not forbidden: whether one is served is up to the
+        # server's registered methods (#119).
         self._data["method"] = str(value)
 
     @property
