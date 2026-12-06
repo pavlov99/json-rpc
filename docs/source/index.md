@@ -46,6 +46,7 @@ print(response.json)  # {"result": 3, "id": 1, "jsonrpc": "2.0"}
 :maxdepth: 2
 
 quickstart
+server
 dispatcher
 errors
 django

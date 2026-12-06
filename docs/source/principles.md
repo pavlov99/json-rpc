@@ -27,9 +27,10 @@ framework. Framework support lives in small, optional adapters.
 - Responses are always valid JSON: ids such as `NaN` are rejected, and a result containing
   `NaN` or `Infinity`, which Python's `json` module would write as invalid literals, becomes
   `-32603 Internal error`.
-- *(planned)* Internal exception details are not sent to clients unless enabled
-  ([#148](https://github.com/pavlov99/json-rpc/issues/148)); request and batch sizes are
-  limited ([#173](https://github.com/pavlov99/json-rpc/issues/173)).
+- The {doc}`Server <server>` sends no internal exception details to clients: they go to
+  the log, and the developer decides what clients see. Batch sizes are limited.
+  *(planned)* Request sizes are limited by the HTTP adapters
+  ([#171](https://github.com/pavlov99/json-rpc/issues/171)).
 
 ## Errors are exceptions
 

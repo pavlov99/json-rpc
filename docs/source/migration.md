@@ -88,20 +88,21 @@ requests:
 | Invalid JSON-RPC 1.0 request | `-32600 Invalid Request` reply | no reply; the connection is closed (HTTP 400), as the 1.0 specification requires |
 | JSON-RPC 1.0 request | accepted | rejected unless 1.0 is enabled |
 
-The 2.0 API is the `Server` class, which is still in development
-([#144](https://github.com/pavlov99/json-rpc/issues/144)); the parsing rules are already in
-{mod}`jsonrpc.v2` and {mod}`jsonrpc.v1`.
+The 2.0 API is {doc}`the Server <server>`.
+
+## The 2.0 Server
+
+Available now: {doc}`server`. It is what `JSONRPCResponseManager` will be built on, with
+pluggable serializers, an `error_handler`, a batch limit, signatures checked before the
+call, and no exception details sent to clients.
 
 ## Planned
 
 Still to come in 2.0, with deprecation warnings for the 1.x API they replace:
 
-- **`Server`**: a configurable server with pluggable serializers (`orjson`, ...), error
-  hooks and limits ([#144](https://github.com/pavlov99/json-rpc/issues/144),
-  [#147](https://github.com/pavlov99/json-rpc/issues/147),
-  [#173](https://github.com/pavlov99/json-rpc/issues/173)).
-- **No internal exception details** sent to clients by default
-  ([#148](https://github.com/pavlov99/json-rpc/issues/148)).
+- **`JSONRPCResponseManager` rebuilt on the {doc}`Server <server>`**, keeping its 1.x
+  behavior, including exception details in `error.data` (with a `DeprecationWarning`;
+  the `Server` sends none) ([#149](https://github.com/pavlov99/json-rpc/issues/149)).
 - **Native asyncio** ([#150](https://github.com/pavlov99/json-rpc/issues/150)).
 - **`current_call()`** instead of `context_arg`
   ([#170](https://github.com/pavlov99/json-rpc/issues/170)).

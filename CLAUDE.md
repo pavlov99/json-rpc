@@ -66,6 +66,8 @@ it is rewritten. `git blame` skips formatting commits listed in `.git-blame-igno
 | `jsonrpc/errors.py` | 2.0 error hierarchy: `JSONRPCError(Exception)` + `ParseError`, `InvalidRequestError`, `MethodNotFoundError`, `InvalidParamsError`, `InternalError`, `ServerError` (`CODE`/`MESSAGE` class constants). Methods raise them. |
 | `jsonrpc/models.py` | 2.0 models: frozen `Call`, `Result`, `Failure` dataclasses, `NO_ID` (notification marker) |
 | `jsonrpc/v2.py` | 2.0 wire format: `parse(data)` (never raises, per-element batch errors) and `render(reply) -> dict`. Not used by the manager until step 5. |
+| `jsonrpc/server.py` | 2.0 `Server`: `handle(payload) -> Response(body, close)` = `parse` → `dispatch` → `render`; binds params to cached signatures before calling; `error_handler`; batch limit |
+| `jsonrpc/serializers.py` | `Serializer` protocol and the strict `JSONSerializer` (rejects NaN/Infinity both ways) |
 | `jsonrpc/v1.py` | 1.0 wire format: `parse(data)` (method/params/id required, params an array, any JSON id, `null` id = notification, no batches) and `render(reply)` (both `result` and `error`). |
 | `jsonrpc/exceptions.py` | 1.x names: aliases of the `errors` classes, `JSONRPCDispatchException` (a `JSONRPCError` subclass), `JSONRPCInvalidRequestException` (parse signal) |
 | `jsonrpc/utils.py` | `JSONSerializable`, `DatetimeDecimalEncoder`, `is_invalid_params` (signature bind), `render_method_map` |
@@ -134,9 +136,11 @@ Full design, decisions and open questions: `docs/design/v2.md`. Summary:
   batch errors) → `dispatch` / `adispatch` (sync and async share everything except the
   invocation line) → `render(replies, serializer) -> bytes | None` (serialization inside the
   error boundary, with a safe fallback error).
-- **Configurable server instance** holding registry, serializer (`dumps`/`loads` pluggable:
-  json, orjson, simplejson, CBOR — #27, #94), `on_error` hook, and
-  `expose_exception_details` (default False in 2.0).
+- **`Server`** (`jsonrpc/server.py`, done in 4a): holds the methods, a serializer (`loads`/
+  `dumps`; must produce valid JSON or raise; json, orjson, CBOR — #27, #94), `versions`,
+  `error_handler(call, exc) -> JSONRPCError | None`, and `max_batch_size`. `handle()` returns
+  a `Response(body, close)`. No `expose_exception_details` flag: details are never sent by
+  default, and developers decide through `error_handler`.
 - **Single exception hierarchy** (done, #146): error classes are `Exception` subclasses
   carrying code/message/data, so users can `raise InvalidParamsError(...)` or define app errors
   (#40). Arguments are `(message, data, code)`; the 1.x positional order is deprecated.

@@ -103,6 +103,14 @@ class TestExamples(unittest.TestCase):
 
         self.run_client(post)
 
+        notification = urllib.request.Request(
+            url,
+            data=b'{"jsonrpc": "2.0", "method": "echo", "params": [1]}',
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(notification, timeout=10) as response:
+            self.assertEqual(response.status, 204)
+
 
 @unittest.skipUnless(EXAMPLES.is_dir(), "README.md is only in a source checkout")
 class TestReadme(unittest.TestCase):

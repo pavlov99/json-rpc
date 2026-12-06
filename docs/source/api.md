@@ -12,10 +12,24 @@ The API that servers use today. It stays available for all of 2.x.
 {class}`~jsonrpc.dispatcher.Dispatcher` is documented in {doc}`dispatcher`, and the errors
 in {doc}`errors`.
 
+## 2.0 Server
+
+New in 2.0; see {doc}`server`.
+
+```{eval-rst}
+.. autoclass:: jsonrpc.server.Server
+   :members: handle, parse, dispatch, render, call
+
+.. autoclass:: jsonrpc.server.Response
+   :members:
+
+.. automodule:: jsonrpc.serializers
+   :members:
+```
+
 ## 2.0 wire formats and models
 
-New in 2.0. They parse and render requests and responses; the `Server` that uses them is in
-development ([#144](https://github.com/pavlov99/json-rpc/issues/144)).
+New in 2.0. They parse and render requests and responses for the {doc}`server`.
 
 ```{eval-rst}
 .. automodule:: jsonrpc.models
