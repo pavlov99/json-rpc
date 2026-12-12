@@ -206,6 +206,26 @@ class TestDjangoBackend(TestCase):
         response = self.client.get('/prefix/map')
         self.assertEqual(response.status_code, 200)
 
+    def test_url_arguments(self):
+        # #80: arguments captured by the URL pattern that includes api.urls
+        # are passed to the views, which raised TypeError.
+        @api.dispatcher.add_method
+        def url_arguments(request):
+            match = request.resolver_match
+            return [list(match.args), match.kwargs]
+
+        for prefix, expected in (('/tenant/acme/', [[], {'tenant': 'acme'}]),
+                                 ('/positional/acme/', [['acme'], {}])):
+            response = self.client.post(prefix, json.dumps({
+                "id": "0", "jsonrpc": "2.0", "method": "url_arguments",
+            }), content_type='application/json')
+            self.assertEqual(response.status_code, 200)
+            data = json.loads(response.content.decode('utf8'))
+            self.assertEqual(data['result'], expected)
+
+            response = self.client.get(prefix + 'map')
+            self.assertEqual(response.status_code, 200)
+
     def test_empty_initial_dispatcher(self):
         class SubDispatcher(type(api.dispatcher)):
             pass

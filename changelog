@@ -1,3 +1,13 @@
+2026-12-06  KainanP <KainanP@users.noreply.github.com>
+
+	* FIX: the Flask and Django backends accept the URL variables of the
+	route they are mounted at (#80). A Flask blueprint registered with a
+	variable in its subdomain or url_prefix (subdomain='<tenant>',
+	url_prefix='/<version>'), or a Django include() of api.urls under a
+	pattern that captures arguments, failed with TypeError (HTTP 500).
+	The values are not passed to the methods, which can read them from
+	flask.request.view_args or request.resolver_match.
+
 2026-12-05  Kirill Pavlov <k@p99.io>
 
 	* REL: 1.15.3, bug fixes: invalid JSON-RPC 1.0 requests and NaN or

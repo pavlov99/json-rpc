@@ -245,6 +245,35 @@ class TestFlaskBackend(unittest.TestCase):
         response = self.client.get('/map')
         self.assertEqual(response.status_code, 200)
 
+    def test_url_variables(self):
+        # #80: a blueprint registered with a variable in its subdomain or
+        # url_prefix passes it to the views, which raised TypeError.
+        from flask import request
+
+        api = JSONRPCAPI()
+
+        @api.dispatcher.add_method
+        def view_args():
+            return request.view_args
+
+        app = Flask(__name__, subdomain_matching=True)
+        app.config["TESTING"] = True
+        app.config["SERVER_NAME"] = "example.com"
+        app.register_blueprint(api.as_blueprint(), subdomain='<tenant>',
+                               url_prefix='/<version>')
+        client = app.test_client()
+
+        response = client.post('/v1/', data=json.dumps({
+            "id": "0", "jsonrpc": "2.0", "method": "view_args",
+        }), content_type='application/json',
+            base_url='http://acme.example.com')
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data.decode('utf8'))
+        self.assertEqual(data['result'], {'tenant': 'acme', 'version': 'v1'})
+
+        response = client.get('/v1/map', base_url='http://acme.example.com')
+        self.assertEqual(response.status_code, 200)
+
     def test_as_view(self):
         api = JSONRPCAPI()
         with patch.object(api, 'jsonrpc') as mock_jsonrpc:

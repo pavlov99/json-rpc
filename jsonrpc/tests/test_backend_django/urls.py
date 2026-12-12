@@ -7,4 +7,6 @@ from jsonrpc.backend.django import api
 urlpatterns = [
     url(r'', include(api.urls)),
     url(r'^prefix/', include(api.urls)),
+    url(r'^tenant/(?P<tenant>\w+)/', include(api.urls)),
+    url(r'^positional/(\w+)/', include(api.urls)),
 ]

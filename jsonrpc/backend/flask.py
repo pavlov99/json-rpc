@@ -53,7 +53,15 @@ class JSONRPCAPI(object):
     def as_view(self):
         return self.jsonrpc
 
-    def jsonrpc(self):
+    def jsonrpc(self, **kwargs):
+        """ JSON-RPC handler.
+
+        Variables of the URL rule, such as those of a blueprint registered
+        with ``subdomain='<tenant>'`` or ``url_prefix='/<version>'``, are
+        accepted and not passed to the methods, which can read them from
+        ``flask.request.view_args``.
+
+        """
         if self.check_content_type and \
                 request.mimetype not in JSON_CONTENT_TYPES:
             return Response(
@@ -73,7 +81,7 @@ class JSONRPCAPI(object):
 
         return Response(response, content_type="application/json")
 
-    def jsonrpc_map(self):
+    def jsonrpc_map(self, **kwargs):
         """ Map of json-rpc available calls.
 
         :return str:

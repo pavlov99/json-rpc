@@ -43,8 +43,15 @@ class JSONRPCAPI(object):
         return urls
 
     @csrf_exempt
-    def jsonrpc(self, request):
-        """ JSON-RPC 2.0 handler."""
+    def jsonrpc(self, request, *args, **kwargs):
+        """ JSON-RPC 2.0 handler.
+
+        Arguments captured from the URL, such as those of
+        ``path('<slug:tenant>/', include(api.urls))``, are accepted and not
+        passed to the methods, which can read them from
+        ``request.resolver_match``.
+
+        """
 
         def inject_request(jsonrpc_request):
             if jsonrpc_request.params is None:
@@ -77,7 +84,7 @@ class JSONRPCAPI(object):
 
         return HttpResponse(response, content_type="application/json")
 
-    def jsonrpc_map(self, request):
+    def jsonrpc_map(self, request, *args, **kwargs):
         """ Map of json-rpc available calls.
 
         :return str:
